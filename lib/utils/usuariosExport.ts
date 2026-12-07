@@ -1,13 +1,13 @@
-import * as XLSX from "xlsx";
+import type ExcelJS from "exceljs";
 import {
   getCompradoresVsVendedoresData,
   getCrecimientoUsuariosData,
   getTopCompradores,
   getUsuariosKPIs,
 } from "../api/usuariosData";
-import { autoFitColumns } from "@/components/layout/ExportButton";
+import { addSheetFromJson } from "./excelHelpers";
 
-export async function exportUsuarios(wb: XLSX.WorkBook, rango: string) {
+export async function exportUsuarios(wb: ExcelJS.Workbook, rango: string) {
   const [kpis, crecimiento, roles, topCompradores] = await Promise.all([
     getUsuariosKPIs(rango),
     getCrecimientoUsuariosData(rango),
@@ -37,18 +37,8 @@ export async function exportUsuarios(wb: XLSX.WorkBook, rango: string) {
     },
   ];
 
-  const wsKpis = XLSX.utils.json_to_sheet(kpiFlat);
-  const wsGrowth = XLSX.utils.json_to_sheet(crecimiento);
-  const wsRol = XLSX.utils.json_to_sheet(roles);
-  const wsTopBuyers = XLSX.utils.json_to_sheet(topCompradores);
-
-  wsKpis["!cols"] = autoFitColumns(kpiFlat);
-  wsGrowth["!cols"] = autoFitColumns(crecimiento);
-  wsRol["!cols"] = autoFitColumns(roles);
-  wsTopBuyers["!cols"] = autoFitColumns(topCompradores);
-
-  XLSX.utils.book_append_sheet(wb, wsKpis, "Resumen KPI");
-  XLSX.utils.book_append_sheet(wb, wsGrowth, "Crecimiento de usuarios");
-  XLSX.utils.book_append_sheet(wb, wsRol, "Compradores vs Vendedores");
-  XLSX.utils.book_append_sheet(wb, wsTopBuyers, "Top Compradores");
+  addSheetFromJson(wb, "Resumen KPI", kpiFlat);
+  addSheetFromJson(wb, "Crecimiento de usuarios", crecimiento);
+  addSheetFromJson(wb, "Compradores vs Vendedores", roles);
+  addSheetFromJson(wb, "Top Compradores", topCompradores);
 }

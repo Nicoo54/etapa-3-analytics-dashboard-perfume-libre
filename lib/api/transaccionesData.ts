@@ -1,4 +1,5 @@
 import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
 
 export async function getTransaccionesKPIs(rango: string = "30d") {
   const safeRange = sanitizeRange(rango);
@@ -35,16 +36,19 @@ export async function getTransaccionesKPIs(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/transacciones/kpis?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    console.error("Error obteniendo KPIs de transacciones:", error);
-    return { ticketPromedio: 0, tasaConversion: 0, ordenesCanceladas: 0 };
-  }
+  const data = await fetchAdminApi<
+    | {
+        ticketPromedio: number;
+        tasaConversion: number;
+        ordenesCanceladas: number;
+      }
+    | {
+        ticketPromedio: number;
+        tasaConversion: number;
+        ordenesCanceladas: number;
+      }[]
+  >("buyer", "/api/admin/metricas/transacciones/kpis", { rango: safeRange });
+  return unwrapSingle(data);
 }
 
 export async function getRevenueAcumuladoData(rango: string = "30d") {
@@ -92,15 +96,11 @@ export async function getRevenueAcumuladoData(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/revenue-acumulado?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ fecha: string; acumulado: number }[]>(
+    "buyer",
+    "/api/admin/metricas/revenue-acumulado",
+    { rango: safeRange },
+  );
 }
 
 export async function getOrdenesPorDiaData(rango: string = "30d") {
@@ -148,15 +148,11 @@ export async function getOrdenesPorDiaData(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/ordenes-por-dia?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ fecha: string; ordenes: number }[]>(
+    "buyer",
+    "/api/admin/metricas/ordenes-por-dia",
+    { rango: safeRange },
+  );
 }
 
 export async function getUltimasOrdenes(
@@ -208,13 +204,13 @@ export async function getUltimasOrdenes(
     return ordenesMock;
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/ordenes/ultimas?limit=${limit}&rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<
+    {
+      id: string;
+      cliente: string;
+      fecha: string;
+      monto: number;
+      estado: string;
+    }[]
+  >("buyer", "/api/admin/ordenes/ultimas", { limit, rango: safeRange });
 }

@@ -1,12 +1,15 @@
 import { Sidebar } from "@/components/layout/Sidebar";
 import { DateRangeFilter } from "@/components/layout/DateRangeFilter";
 import { ExportButton } from "@/components/layout/ExportButton";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await requireAdmin();
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />

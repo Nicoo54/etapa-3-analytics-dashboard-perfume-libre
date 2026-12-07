@@ -1,4 +1,5 @@
 import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
 
 export interface MetricWithTrend {
   valor: number;
@@ -54,45 +55,48 @@ export async function getOverviewMetricas(
     }
   }
 
-  try {
-    const [ordenesRes, usuariosRes, feedbackRes] = await Promise.all([
-      fetch(
-        `https://buyer-app.vercel.app/api/admin/ordenes/metricas?rango=${safeRange}`,
-      ),
-      fetch(
-        `https://buyer-app.vercel.app/api/admin/usuarios/activos?rango=${safeRange}`,
-      ),
-      fetch(
-        `https://feedback-app.vercel.app/api/admin/calificaciones/promedio?rango=${safeRange}`,
-      ),
-    ]);
+  const [ordenesRaw, usuariosRaw, feedbackRaw] = await Promise.all([
+    fetchAdminApi<
+      | {
+          total: number;
+          tendencia: number | null;
+          revenue: number;
+          tendenciaRevenue: number | null;
+        }
+      | {
+          total: number;
+          tendencia: number | null;
+          revenue: number;
+          tendenciaRevenue: number | null;
+        }[]
+    >("buyer", "/api/admin/ordenes/metricas", { rango: safeRange }),
+    fetchAdminApi<
+      | { usuariosActivos?: number; total?: number; tendencia: number | null }
+      | { usuariosActivos?: number; total?: number; tendencia: number | null }[]
+    >("buyer", "/api/admin/usuarios/activos", { rango: safeRange }),
+    fetchAdminApi<{ promedio: number } | { promedio: number }[]>(
+      "feedback",
+      "/api/admin/calificaciones/promedio",
+      { rango: safeRange },
+    ),
+  ]);
 
-    if (!ordenesRes.ok || !usuariosRes.ok || !feedbackRes.ok) {
-      throw new Error("API error");
-    }
+  const ordenes = unwrapSingle(ordenesRaw);
+  const usuarios = unwrapSingle(usuariosRaw);
+  const feedback = unwrapSingle(feedbackRaw);
 
-    const ordenes = await ordenesRes.json();
-    const usuarios = await usuariosRes.json();
-    const feedback = await feedbackRes.json();
-
-    return {
-      totalOrdenes: { valor: ordenes.total, tendencia: ordenes.tendencia },
-      revenueTotal: {
-        valor: ordenes.revenue,
-        tendencia: ordenes.tendenciaRevenue,
-      },
-      usuariosActivos: { valor: usuarios.total, tendencia: usuarios.tendencia },
-      calificacionPromedio: feedback.promedio,
-    };
-  } catch (error) {
-    console.error("Error obteniendo métricas reales:", error);
-    return {
-      totalOrdenes: { valor: 0, tendencia: null },
-      revenueTotal: { valor: 0, tendencia: null },
-      usuariosActivos: { valor: 0, tendencia: null },
-      calificacionPromedio: 0,
-    };
-  }
+  return {
+    totalOrdenes: { valor: ordenes.total, tendencia: ordenes.tendencia },
+    revenueTotal: {
+      valor: ordenes.revenue,
+      tendencia: ordenes.tendenciaRevenue,
+    },
+    usuariosActivos: {
+      valor: usuarios.usuariosActivos ?? usuarios.total ?? 0,
+      tendencia: usuarios.tendencia,
+    },
+    calificacionPromedio: feedback.promedio,
+  };
 }
 
 export async function getRevenueData(
@@ -146,18 +150,11 @@ export async function getRevenueData(
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/ordenes/serie-temporal?rango=${safeRange}`,
-    );
-
-    if (!res.ok) throw new Error("API error");
-
-    return await res.json();
-  } catch (error) {
-    console.error("Error obteniendo revenue:", error);
-    return [];
-  }
+  return fetchAdminApi<{ fecha: string; revenue: number }[]>(
+    "buyer",
+    "/api/admin/ordenes/serie-temporal",
+    { rango: safeRange },
+  );
 }
 
 export async function getOrderStatusData(
@@ -218,22 +215,21 @@ export async function getOrderStatusData(
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/ordenes/por-estado?rango=${safeRange}`,
-    );
+  const data = await fetchAdminApi<
+    { estado: string; cantidad: number }[] | Record<string, number>
+  >("buyer", "/api/admin/metricas/ordenes/por-estado", { rango: safeRange });
 
-    if (!res.ok) throw new Error("API error");
-
-    const data = await res.json();
-
-    return Object.entries(data).map(([key, value]) => ({
-      estado: key,
-      cantidad: Number(value),
-      fill: `var(--color-${key})`,
+  if (Array.isArray(data)) {
+    return data.map((item) => ({
+      estado: item.estado,
+      cantidad: Number(item.cantidad),
+      fill: `var(--color-${item.estado})`,
     }));
-  } catch (error) {
-    console.error("Error obteniendo estados:", error);
-    return [];
   }
+
+  return Object.entries(data).map(([key, value]) => ({
+    estado: key,
+    cantidad: Number(value),
+    fill: `var(--color-${key})`,
+  }));
 }

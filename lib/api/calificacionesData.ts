@@ -1,4 +1,5 @@
 import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
 
 export async function getCalificacionesKPIs(rango: string = "30d") {
   const safeRange = sanitizeRange(rango);
@@ -26,15 +27,21 @@ export async function getCalificacionesKPIs(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://feedback-app.vercel.app/api/admin/metricas/calificaciones/kpis?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return { promedioResenas: 0, totalResenas: 0, reportesPendientes: 0 };
-  }
+  const data = await fetchAdminApi<
+    | {
+        promedioResenas: number;
+        totalResenas: number;
+        reportesPendientes: number;
+      }
+    | {
+        promedioResenas: number;
+        totalResenas: number;
+        reportesPendientes: number;
+      }[]
+  >("feedback", "/api/admin/metricas/calificaciones/kpis", {
+    rango: safeRange,
+  });
+  return unwrapSingle(data);
 }
 
 export async function getDistribucionCalificaciones(rango: string = "30d") {
@@ -79,15 +86,11 @@ export async function getDistribucionCalificaciones(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://feedback-app.vercel.app/api/admin/metricas/calificaciones/distribucion?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ estrellas: number; cantidad: number }[]>(
+    "feedback",
+    "/api/admin/metricas/calificaciones/distribucion",
+    { rango: safeRange },
+  );
 }
 
 export async function getEvolucionPromedio(rango: string = "30d") {
@@ -127,15 +130,11 @@ export async function getEvolucionPromedio(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://feedback-app.vercel.app/api/admin/metricas/calificaciones/evolucion?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ mes: string; promedio: number }[]>(
+    "feedback",
+    "/api/admin/metricas/calificaciones/evolucion",
+    { rango: safeRange },
+  );
 }
 
 export async function getVendedoresEnRiesgo() {
@@ -161,13 +160,7 @@ export async function getVendedoresEnRiesgo() {
     return baseMock;
   }
 
-  try {
-    const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/vendedores/riesgo`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<
+    { id: string; nombre: string; promedio: number; resenas: number }[]
+  >("seller", "/api/admin/vendedores/riesgo");
 }

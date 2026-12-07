@@ -1,4 +1,5 @@
 import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
 
 export async function getUsuariosKPIs(rango: string = "30d") {
   const safeRange = sanitizeRange(rango);
@@ -36,16 +37,21 @@ export async function getUsuariosKPIs(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/usuarios/kpis?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    console.error("Error obteniendo KPIs de usuarios:", error);
-    return { totalUsuarios: 0, nuevosUsuarios: 0, compradoresRecurrentes: 0 };
-  }
+  const data = await fetchAdminApi<
+    | {
+        totalUsuarios: number;
+        nuevosUsuarios?: number;
+        ltv?: number;
+        compradoresRecurrentes: number;
+      }
+    | {
+        totalUsuarios: number;
+        nuevosUsuarios?: number;
+        ltv?: number;
+        compradoresRecurrentes: number;
+      }[]
+  >("buyer", "/api/admin/metricas/usuarios/kpis", { rango: safeRange });
+  return unwrapSingle(data);
 }
 
 export async function getCrecimientoUsuariosData(rango: string = "30d") {
@@ -93,15 +99,11 @@ export async function getCrecimientoUsuariosData(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/usuarios/crecimiento?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ fecha: string; usuarios: number }[]>(
+    "buyer",
+    "/api/admin/metricas/usuarios/crecimiento",
+    { rango: safeRange },
+  );
 }
 
 export async function getCompradoresVsVendedoresData(rango: string = "30d") {
@@ -149,15 +151,9 @@ export async function getCompradoresVsVendedoresData(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/usuarios/roles?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<
+    { fecha: string; compradores: number; vendedores: number }[]
+  >("buyer", "/api/admin/metricas/usuarios/roles", { rango: safeRange });
 }
 
 export async function getTopCompradores() {
@@ -205,13 +201,13 @@ export async function getTopCompradores() {
     return baseMock;
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/usuarios/top-compradores?limit=10`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<
+    {
+      id: string;
+      nombre: string;
+      email: string;
+      ordenes: number;
+      gastado: number;
+    }[]
+  >("buyer", "/api/admin/metricas/usuarios/top-compradores", { limit: 10 });
 }

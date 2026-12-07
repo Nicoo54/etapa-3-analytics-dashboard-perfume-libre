@@ -1,4 +1,5 @@
 import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
 
 export async function getProductosKPIs() {
   const useRealApi = process.env.USE_REAL_API === "true";
@@ -12,15 +13,11 @@ export async function getProductosKPIs() {
     };
   }
 
-  try {
-    const res = await fetch(
-      "https://seller-app.vercel.app/api/admin/metricas/productos/kpis",
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return { total: 0, activos: 0, pausados: 0 };
-  }
+  const data = await fetchAdminApi<
+    | { total: number; activos: number; pausados: number }
+    | { total: number; activos: number; pausados: number }[]
+  >("seller", "/api/admin/metricas/productos/kpis");
+  return unwrapSingle(data);
 }
 
 export async function getTopProductos(rango: string = "30d") {
@@ -61,15 +58,11 @@ export async function getTopProductos(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/metricas/productos/top?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ titulo: string; vendidas: number }[]>(
+    "seller",
+    "/api/admin/metricas/productos/top",
+    { rango: safeRange },
+  );
 }
 
 export async function getDistribucionCategorias(rango: string = "30d") {
@@ -103,19 +96,15 @@ export async function getDistribucionCategorias(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/metricas/productos/categorias?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    const data: { categoria: string; cantidad: number }[] = await res.json();
-    return data.map((d) => ({
-      ...d,
-      fill: `var(--color-${d.categoria.toLowerCase()})`,
-    }));
-  } catch {
-    return [];
-  }
+  const data = await fetchAdminApi<{ categoria: string; cantidad: number }[]>(
+    "seller",
+    "/api/admin/metricas/productos/categorias",
+    { rango: safeRange },
+  );
+  return data.map((d) => ({
+    ...d,
+    fill: `var(--color-${d.categoria.toLowerCase()})`,
+  }));
 }
 
 export async function getUltimosProductos() {
@@ -163,13 +152,13 @@ export async function getUltimosProductos() {
     return baseMock;
   }
 
-  try {
-    const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/productos/ultimos?limit=10`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<
+    {
+      producto_id: number;
+      titulo: string;
+      precio: number;
+      stock: number;
+      estado: string;
+    }[]
+  >("seller", "/api/admin/productos/ultimos", { limit: 10 });
 }

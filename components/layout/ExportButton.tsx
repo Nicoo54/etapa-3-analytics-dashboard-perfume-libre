@@ -3,7 +3,48 @@
 import { useState, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Download, FileSpreadsheet, Loader2 } from "lucide-react";
-import { exportAllPages, exportCurrentPage } from "@/lib/utils/index";
+import { sanitizeRange } from "@/lib/utils";
+
+const PATH_TO_EXPORT_TYPE: Record<string, string> = {
+  "/general": "general",
+  "/transacciones": "transacciones",
+  "/usuarios": "usuarios",
+  "/productos": "productos",
+  "/calificaciones": "calificaciones",
+  "/envios": "envios",
+};
+
+function resolveExportType(pathname: string): string | null {
+  for (const [prefix, tipo] of Object.entries(PATH_TO_EXPORT_TYPE)) {
+    if (pathname.startsWith(prefix)) {
+      return tipo;
+    }
+  }
+  return null;
+}
+
+async function downloadExportFromApi(tipo: string, rango: string) {
+  const params = new URLSearchParams({ tipo, rango });
+  const response = await fetch(`/api/export?${params.toString()}`);
+
+  if (!response.ok) {
+    throw new Error(`Error HTTP ${response.status} al exportar`);
+  }
+
+  const disposition = response.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/);
+  const fileName = match ? match[1] : `Reporte_${tipo}_${rango}.xlsx`;
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
 
 function ExportButtonInner() {
   const pathname = usePathname();
@@ -11,13 +52,17 @@ function ExportButtonInner() {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const rango = searchParams.get("rango") || "30d";
+  const rango = sanitizeRange(searchParams.get("rango"));
 
   const handleExportCurrentPage = async () => {
     setLoading(true);
     setOpen(false);
     try {
-      await exportCurrentPage(pathname, rango);
+      const tipo = resolveExportType(pathname);
+      if (!tipo) {
+        throw new Error("Página no soportada para exportación");
+      }
+      await downloadExportFromApi(tipo, rango);
     } catch (error) {
       console.error("Error al exportar página actual:", error);
       alert(
@@ -32,7 +77,7 @@ function ExportButtonInner() {
     setLoading(true);
     setOpen(false);
     try {
-      await exportAllPages(rango);
+      await downloadExportFromApi("all", rango);
     } catch (error) {
       console.error("Error al exportar reporte completo:", error);
       alert("Hubo un error al generar el reporte completo.");
@@ -90,26 +135,3 @@ export function ExportButton() {
     </Suspense>
   );
 }
-
-export const autoFitColumns = (json: Record<string, unknown>[]) => {
-  if (!json || json.length === 0) return [];
-
-  const keys = Object.keys(json[0]);
-
-  const colWidths = keys.map((key) => {
-    let maxLength = key.toString().length;
-
-    json.forEach((row) => {
-      const value = row[key];
-      const valueLength =
-        value !== null && value !== undefined ? value.toString().length : 0;
-      if (valueLength > maxLength) {
-        maxLength = valueLength;
-      }
-    });
-
-    return { wch: Math.min(maxLength + 2, 50) };
-  });
-
-  return colWidths;
-};

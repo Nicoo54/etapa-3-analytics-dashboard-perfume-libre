@@ -1,4 +1,5 @@
 import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
 
 export async function getEnviosKPIs(rango: string = "30d") {
   const safeRange = sanitizeRange(rango);
@@ -19,15 +20,11 @@ export async function getEnviosKPIs(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://shipping-app.vercel.app/api/admin/metricas/kpis?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return { enTransito: 0, entregados: 0, tiempoPromedio: 0 };
-  }
+  const data = await fetchAdminApi<
+    | { enTransito: number; entregados: number; tiempoPromedio: number }
+    | { enTransito: number; entregados: number; tiempoPromedio: number }[]
+  >("shipping", "/api/admin/metricas/kpis", { rango: safeRange });
+  return unwrapSingle(data);
 }
 
 export async function getDistribucionEstados(rango: string = "30d") {
@@ -62,15 +59,11 @@ export async function getDistribucionEstados(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://shipping-app.vercel.app/api/admin/metricas/estados?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ estado: string; cantidad: number }[]>(
+    "shipping",
+    "/api/admin/metricas/estados",
+    { rango: safeRange },
+  );
 }
 
 export async function getEnviosPorOperador(rango: string = "30d") {
@@ -102,15 +95,11 @@ export async function getEnviosPorOperador(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://shipping-app.vercel.app/api/admin/metricas/operadores?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ operador: string; envios: number }[]>(
+    "shipping",
+    "/api/admin/metricas/operadores",
+    { rango: safeRange },
+  );
 }
 
 export async function getVolumenEnviosDia(rango: string = "30d") {
@@ -150,13 +139,9 @@ export async function getVolumenEnviosDia(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://shipping-app.vercel.app/api/admin/metricas/volumen-diario?rango=${safeRange}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch {
-    return [];
-  }
+  return fetchAdminApi<{ fecha: string; despachados: number }[]>(
+    "shipping",
+    "/api/admin/metricas/volumen-diario",
+    { rango: safeRange },
+  );
 }
