@@ -9,7 +9,7 @@ import { RolesComparisonChart } from "@/components/usuarios/RolesComparisonChart
 import { TopBuyersTable } from "@/components/usuarios/TopBuyersTable";
 import { MetricCard } from "@/components/MetricCard";
 import { DollarSign, UserCheck, UserPlus, Users } from "lucide-react";
-import { getDateRangeLabel } from "@/lib/utils";
+import { getDateRangeLabel, sanitizeRange } from "@/lib/utils";
 
 export default async function UsuariosPage({
   searchParams,
@@ -17,7 +17,7 @@ export default async function UsuariosPage({
   searchParams: Promise<{ rango?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  const rango = resolvedSearchParams?.rango || "30d";
+  const rango = sanitizeRange(resolvedSearchParams?.rango);
 
   const [kpis, crecimientoData, rolesData, topCompradores] = await Promise.all([
     getUsuariosKPIs(rango),

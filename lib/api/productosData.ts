@@ -1,3 +1,5 @@
+import { sanitizeRange } from "@/lib/utils";
+
 export async function getProductosKPIs() {
   const useRealApi = process.env.USE_REAL_API === "true";
 
@@ -16,16 +18,17 @@ export async function getProductosKPIs() {
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return { total: 0, activos: 0, pausados: 0 };
   }
 }
 
 export async function getTopProductos(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { titulo: "Dior Sauvage", vendidas: 45 },
@@ -60,20 +63,21 @@ export async function getTopProductos(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/metricas/productos/top?rango=${rango}`,
+      `https://seller-app.vercel.app/api/admin/metricas/productos/top?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return [];
   }
 }
 
 export async function getDistribucionCategorias(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { categoria: "Hombre", cantidad: 120 },
@@ -101,15 +105,15 @@ export async function getDistribucionCategorias(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/metricas/productos/categorias?rango=${rango}`,
+      `https://seller-app.vercel.app/api/admin/metricas/productos/categorias?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
-    const data = await res.json();
-    return data.map((d: any) => ({
+    const data: { categoria: string; cantidad: number }[] = await res.json();
+    return data.map((d) => ({
       ...d,
       fill: `var(--color-${d.categoria.toLowerCase()})`,
     }));
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -165,7 +169,7 @@ export async function getUltimosProductos() {
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return [];
   }
 }

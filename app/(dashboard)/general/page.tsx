@@ -6,7 +6,7 @@ import {
   getOverviewMetricas,
   getRevenueData,
 } from "@/lib/api/overviewData";
-import { getDateRangeLabel } from "@/lib/utils";
+import { sanitizeRange } from "@/lib/utils";
 import { Star, ShoppingBag, DollarSign, Users, Trophy } from "lucide-react";
 
 function TendencyText({
@@ -36,7 +36,7 @@ export default async function OverviewPage({
   searchParams: Promise<{ rango?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  const rango = resolvedSearchParams?.rango || "30d";
+  const rango = sanitizeRange(resolvedSearchParams?.rango);
 
   const [metrics, revenueData, statusData] = await Promise.all([
     getOverviewMetricas(rango),

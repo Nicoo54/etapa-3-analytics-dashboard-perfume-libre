@@ -21,7 +21,14 @@ export async function exportTransacciones(wb: XLSX.WorkBook, rango: string) {
     { Metrica: "Órdenes Canceladas", Valor: kpis.ordenesCanceladas },
   ];
 
-  const ordenesFormateadas = ordenesDetalle.map((orden: any) => ({
+  const ordenesFormateadas = ordenesDetalle.map(
+    (orden: {
+      id: string;
+      cliente: string;
+      fecha: string;
+      monto: number;
+      estado: string;
+    }) => ({
     "ID Órden": orden.id,
     Cliente: orden.cliente,
     Fecha: orden.fecha,

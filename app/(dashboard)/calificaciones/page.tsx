@@ -9,7 +9,7 @@ import { RatingEvolutionChart } from "@/components/calificaciones/RatingEvolutio
 import { SellersAtRiskTable } from "@/components/calificaciones/SellersAtRiskTable";
 import { Flag, MessageSquare, Star, Trophy } from "lucide-react";
 import { MetricCard } from "@/components/MetricCard";
-import { getDateRangeLabel } from "@/lib/utils";
+import { getDateRangeLabel, sanitizeRange } from "@/lib/utils";
 
 export default async function CalificacionesPage({
   searchParams,
@@ -17,7 +17,7 @@ export default async function CalificacionesPage({
   searchParams: Promise<{ rango?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  const rango = resolvedSearchParams?.rango || "30d";
+  const rango = sanitizeRange(resolvedSearchParams?.rango);
 
   const [kpis, distribucionData, evolucionData, riesgoData] = await Promise.all(
     [

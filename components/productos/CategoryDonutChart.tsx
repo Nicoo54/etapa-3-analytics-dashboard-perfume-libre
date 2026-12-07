@@ -12,7 +12,11 @@ import {
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 
-export function CategoryDonutChart({ data }: { data: any[] }) {
+export function CategoryDonutChart({
+  data,
+}: {
+  data: { categoria: string; cantidad: number }[];
+}) {
   const chartData = data.map((item, index) => ({
     ...item,
     fill: COLORS[index % COLORS.length],

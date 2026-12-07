@@ -15,7 +15,15 @@ const chartConfig = {
 
 // Este componente se utiliza para mostrar las marcas del eje Y
 // con un icono de estrella para cada valor de calificación.
-const CustomYAxisTick = ({ x, y, payload }: any) => {
+const CustomYAxisTick = ({
+  x = 0,
+  y = 0,
+  payload,
+}: {
+  x?: number;
+  y?: number;
+  payload?: { value: number | string };
+}) => {
   return (
     <g transform={`translate(${x},${y})`}>
       <text
@@ -24,7 +32,7 @@ const CustomYAxisTick = ({ x, y, payload }: any) => {
         textAnchor="end"
         className="fill-muted-foreground text-xs font-semibold"
       >
-        {payload.value}
+        {payload?.value}
       </text>
 
       <foreignObject x={-16} y={-8} width={16} height={16}>
@@ -38,7 +46,7 @@ export function RatingDistributionChart({
   data,
   title,
 }: {
-  data: any[];
+  data: { estrellas: number; cantidad: number }[];
   title: string;
 }) {
   return (

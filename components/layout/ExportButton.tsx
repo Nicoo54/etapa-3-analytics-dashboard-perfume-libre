@@ -91,7 +91,7 @@ export function ExportButton() {
   );
 }
 
-export const autoFitColumns = (json: any[]) => {
+export const autoFitColumns = (json: Record<string, unknown>[]) => {
   if (!json || json.length === 0) return [];
 
   const keys = Object.keys(json[0]);

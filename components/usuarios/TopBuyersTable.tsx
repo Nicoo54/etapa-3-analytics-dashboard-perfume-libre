@@ -9,7 +9,17 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
-export function TopBuyersTable({ data }: { data: any[] }) {
+export function TopBuyersTable({
+  data,
+}: {
+  data: {
+    id: string;
+    nombre: string;
+    email: string;
+    ordenes: number;
+    gastado: number;
+  }[];
+}) {
   return (
     <Card className="col-span-3 mt-6">
       <CardHeader>

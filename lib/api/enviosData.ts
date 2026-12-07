@@ -1,9 +1,12 @@
+import { sanitizeRange } from "@/lib/utils";
+
 export async function getEnviosKPIs(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return { enTransito: 145, entregados: 320, tiempoPromedio: 2.1 };
       case "mes_actual":
@@ -18,20 +21,21 @@ export async function getEnviosKPIs(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://shipping-app.vercel.app/api/admin/metricas/kpis?rango=${rango}`,
+      `https://shipping-app.vercel.app/api/admin/metricas/kpis?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return { enTransito: 0, entregados: 0, tiempoPromedio: 0 };
   }
 }
 
 export async function getDistribucionEstados(rango: string = "30d") {
-  const useRealApi = process.env.useRealApi === "true";
+  const safeRange = sanitizeRange(rango);
+  const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { estado: "En Preparación", cantidad: 45 },
@@ -60,20 +64,21 @@ export async function getDistribucionEstados(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://shipping-app.vercel.app/api/admin/metricas/estados?rango=${rango}`,
+      `https://shipping-app.vercel.app/api/admin/metricas/estados?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return [];
   }
 }
 
 export async function getEnviosPorOperador(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { operador: "Andreani", envios: 120 },
@@ -99,20 +104,21 @@ export async function getEnviosPorOperador(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://shipping-app.vercel.app/api/admin/metricas/operadores?rango=${rango}`,
+      `https://shipping-app.vercel.app/api/admin/metricas/operadores?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return [];
   }
 }
 
 export async function getVolumenEnviosDia(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { fecha: "Lun", despachados: 45 },
@@ -146,11 +152,11 @@ export async function getVolumenEnviosDia(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://shipping-app.vercel.app/api/admin/metricas/volumen-diario?rango=${rango}`,
+      `https://shipping-app.vercel.app/api/admin/metricas/volumen-diario?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return [];
   }
 }

@@ -24,7 +24,7 @@ export function RolesComparisonChart({
   data,
   title,
 }: {
-  data: any[];
+  data: { fecha: string; compradores: number; vendedores: number }[];
   title: string;
 }) {
   return (

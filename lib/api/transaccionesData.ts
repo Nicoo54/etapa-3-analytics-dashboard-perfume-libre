@@ -1,9 +1,12 @@
+import { sanitizeRange } from "@/lib/utils";
+
 export async function getTransaccionesKPIs(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return {
           ticketPromedio: 11200,
@@ -34,7 +37,7 @@ export async function getTransaccionesKPIs(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/transacciones/kpis?rango=${rango}`,
+      `https://buyer-app.vercel.app/api/admin/metricas/transacciones/kpis?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
@@ -45,10 +48,11 @@ export async function getTransaccionesKPIs(rango: string = "30d") {
 }
 
 export async function getRevenueAcumuladoData(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { fecha: "Lun", acumulado: 2000 },
@@ -90,20 +94,21 @@ export async function getRevenueAcumuladoData(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/revenue-acumulado?rango=${rango}`,
+      `https://buyer-app.vercel.app/api/admin/metricas/revenue-acumulado?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return [];
   }
 }
 
 export async function getOrdenesPorDiaData(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { fecha: "Lun", ordenes: 15 },
@@ -145,11 +150,11 @@ export async function getOrdenesPorDiaData(rango: string = "30d") {
 
   try {
     const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/ordenes-por-dia?rango=${rango}`,
+      `https://buyer-app.vercel.app/api/admin/metricas/ordenes-por-dia?rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -158,6 +163,7 @@ export async function getUltimasOrdenes(
   rango: string = "30d",
   limit: number = 20,
 ) {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
@@ -204,11 +210,11 @@ export async function getUltimasOrdenes(
 
   try {
     const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/ordenes/ultimas?limit=${limit}&rango=${rango}`,
+      `https://buyer-app.vercel.app/api/admin/ordenes/ultimas?limit=${limit}&rango=${safeRange}`,
     );
     if (!res.ok) throw new Error("API error");
     return await res.json();
-  } catch (error) {
+  } catch {
     return [];
   }
 }

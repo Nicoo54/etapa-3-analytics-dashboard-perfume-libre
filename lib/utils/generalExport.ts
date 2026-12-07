@@ -36,7 +36,7 @@ export async function exportGeneral(wb: XLSX.WorkBook, rango: string) {
     },
   ];
 
-  let statusData = status.map((item) => ({
+  const statusData = status.map((item) => ({
     Estado: item.estado,
     Cantidad: item.cantidad,
   }));

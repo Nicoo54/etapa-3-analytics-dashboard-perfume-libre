@@ -8,7 +8,7 @@ import {
   getTransaccionesKPIs,
   getUltimasOrdenes,
 } from "@/lib/api/transaccionesData";
-import { getDateRangeLabel } from "@/lib/utils";
+import { getDateRangeLabel, sanitizeRange } from "@/lib/utils";
 import { Ban, Ticket, TrendingUp } from "lucide-react";
 
 export default async function TransaccionesPage({
@@ -17,7 +17,7 @@ export default async function TransaccionesPage({
   searchParams: Promise<{ rango?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  const rango = resolvedSearchParams?.rango || "30d";
+  const rango = sanitizeRange(resolvedSearchParams?.rango);
 
   const [kpis, revenueData, ordenesDiaData, ultimasOrdenes] = await Promise.all(
     [

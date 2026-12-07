@@ -1,20 +1,12 @@
 import * as XLSX from "xlsx";
-import {
-  getOrderStatusData,
-  getOverviewMetricas,
-  getRevenueData,
-} from "../api/overviewData";
+import { getOverviewMetricas } from "../api/overviewData";
 import { autoFitColumns } from "@/components/layout/ExportButton";
 import {
-  getRevenueAcumuladoData,
   getTransaccionesKPIs,
   getUltimasOrdenes,
 } from "../api/transaccionesData";
 import { getProductosKPIs, getTopProductos } from "../api/productosData";
-import {
-  getCalificacionesKPIs,
-  getVendedoresEnRiesgo,
-} from "../api/calificacionesData";
+import { getVendedoresEnRiesgo } from "../api/calificacionesData";
 import { getEnviosKPIs } from "../api/enviosData";
 import { getTopCompradores, getUsuariosKPIs } from "../api/usuariosData";
 
@@ -22,20 +14,17 @@ export async function exportAll(wb: XLSX.WorkBook, rango: string) {
   const [
     metricsOverview,
     transaccionesKpis,
-    revenueAcumulado,
     ultimasOrdenes,
     usuariosKpis,
     topCompradores,
     productosKpis,
     topProductos,
-    calificacionesKpis,
     vendedoresRiesgo,
     enviosKpis,
   ] = await Promise.all([
     getOverviewMetricas(rango),
 
     getTransaccionesKPIs(rango),
-    getRevenueAcumuladoData(rango),
     getUltimasOrdenes(rango, -1),
     getUsuariosKPIs(rango),
     // TODO: En un futuro se podria obtener todos los compradores
@@ -44,7 +33,6 @@ export async function exportAll(wb: XLSX.WorkBook, rango: string) {
     getProductosKPIs(),
     getTopProductos(rango),
 
-    getCalificacionesKPIs(rango),
     getVendedoresEnRiesgo(),
 
     getEnviosKPIs(rango),
@@ -97,7 +85,14 @@ export async function exportAll(wb: XLSX.WorkBook, rango: string) {
   XLSX.utils.book_append_sheet(wb, wsResumen, "Resumen Ejecutivo");
 
   if (ultimasOrdenes && ultimasOrdenes.length > 0) {
-    const ordenesFormateadas = ultimasOrdenes.map((o: any) => ({
+    const ordenesFormateadas = ultimasOrdenes.map(
+      (o: {
+        id: string;
+        fecha: string;
+        cliente: string;
+        monto: number;
+        estado: string;
+      }) => ({
       ID: o.id,
       Fecha: o.fecha,
       Cliente: o.cliente,
