@@ -1,5 +1,11 @@
 import { sanitizeRange } from "@/lib/utils";
 import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  crecimientoUsuariosSchema,
+  rolesComparisonSchema,
+  topCompradoresSchema,
+  usuariosKpisSchema,
+} from "./schemas";
 
 export async function getUsuariosKPIs(rango: string = "30d") {
   const safeRange = sanitizeRange(rango);
@@ -37,20 +43,12 @@ export async function getUsuariosKPIs(rango: string = "30d") {
     }
   }
 
-  const data = await fetchAdminApi<
-    | {
-        totalUsuarios: number;
-        nuevosUsuarios?: number;
-        ltv?: number;
-        compradoresRecurrentes: number;
-      }
-    | {
-        totalUsuarios: number;
-        nuevosUsuarios?: number;
-        ltv?: number;
-        compradoresRecurrentes: number;
-      }[]
-  >("buyer", "/api/admin/metricas/usuarios/kpis", { rango: safeRange });
+  const data = await fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/usuarios/kpis",
+    { rango: safeRange },
+    { schema: usuariosKpisSchema },
+  );
   return unwrapSingle(data);
 }
 
@@ -99,10 +97,11 @@ export async function getCrecimientoUsuariosData(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ fecha: string; usuarios: number }[]>(
+  return fetchAdminApi(
     "buyer",
     "/api/admin/metricas/usuarios/crecimiento",
     { rango: safeRange },
+    { schema: crecimientoUsuariosSchema },
   );
 }
 
@@ -151,9 +150,12 @@ export async function getCompradoresVsVendedoresData(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<
-    { fecha: string; compradores: number; vendedores: number }[]
-  >("buyer", "/api/admin/metricas/usuarios/roles", { rango: safeRange });
+  return fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/usuarios/roles",
+    { rango: safeRange },
+    { schema: rolesComparisonSchema },
+  );
 }
 
 export async function getTopCompradores() {
@@ -201,13 +203,10 @@ export async function getTopCompradores() {
     return baseMock;
   }
 
-  return fetchAdminApi<
-    {
-      id: string;
-      nombre: string;
-      email: string;
-      ordenes: number;
-      gastado: number;
-    }[]
-  >("buyer", "/api/admin/metricas/usuarios/top-compradores", { limit: 10 });
+  return fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/usuarios/top-compradores",
+    { limit: 10 },
+    { schema: topCompradoresSchema },
+  );
 }

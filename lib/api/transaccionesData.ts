@@ -1,5 +1,11 @@
 import { sanitizeRange } from "@/lib/utils";
 import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  ordenesPorDiaSchema,
+  revenueAcumuladoSchema,
+  transaccionesKpisSchema,
+  ultimasOrdenesSchema,
+} from "./schemas";
 
 export async function getTransaccionesKPIs(rango: string = "30d") {
   const safeRange = sanitizeRange(rango);
@@ -36,18 +42,12 @@ export async function getTransaccionesKPIs(rango: string = "30d") {
     }
   }
 
-  const data = await fetchAdminApi<
-    | {
-        ticketPromedio: number;
-        tasaConversion: number;
-        ordenesCanceladas: number;
-      }
-    | {
-        ticketPromedio: number;
-        tasaConversion: number;
-        ordenesCanceladas: number;
-      }[]
-  >("buyer", "/api/admin/metricas/transacciones/kpis", { rango: safeRange });
+  const data = await fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/transacciones/kpis",
+    { rango: safeRange },
+    { schema: transaccionesKpisSchema },
+  );
   return unwrapSingle(data);
 }
 
@@ -96,10 +96,11 @@ export async function getRevenueAcumuladoData(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ fecha: string; acumulado: number }[]>(
+  return fetchAdminApi(
     "buyer",
     "/api/admin/metricas/revenue-acumulado",
     { rango: safeRange },
+    { schema: revenueAcumuladoSchema },
   );
 }
 
@@ -148,10 +149,11 @@ export async function getOrdenesPorDiaData(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ fecha: string; ordenes: number }[]>(
+  return fetchAdminApi(
     "buyer",
     "/api/admin/metricas/ordenes-por-dia",
     { rango: safeRange },
+    { schema: ordenesPorDiaSchema },
   );
 }
 
@@ -204,13 +206,10 @@ export async function getUltimasOrdenes(
     return ordenesMock;
   }
 
-  return fetchAdminApi<
-    {
-      id: string;
-      cliente: string;
-      fecha: string;
-      monto: number;
-      estado: string;
-    }[]
-  >("buyer", "/api/admin/ordenes/ultimas", { limit, rango: safeRange });
+  return fetchAdminApi(
+    "buyer",
+    "/api/admin/ordenes/ultimas",
+    { limit, rango: safeRange },
+    { schema: ultimasOrdenesSchema },
+  );
 }

@@ -1,5 +1,12 @@
 import { sanitizeRange } from "@/lib/utils";
 import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  calificacionPromedioSchema,
+  ordenesMetricasSchema,
+  ordenesPorEstadoSchema,
+  revenueSerieTemporalSchema,
+  usuariosActivosSchema,
+} from "./schemas";
 
 export interface MetricWithTrend {
   valor: number;
@@ -56,28 +63,23 @@ export async function getOverviewMetricas(
   }
 
   const [ordenesRaw, usuariosRaw, feedbackRaw] = await Promise.all([
-    fetchAdminApi<
-      | {
-          total: number;
-          tendencia: number | null;
-          revenue: number;
-          tendenciaRevenue: number | null;
-        }
-      | {
-          total: number;
-          tendencia: number | null;
-          revenue: number;
-          tendenciaRevenue: number | null;
-        }[]
-    >("buyer", "/api/admin/ordenes/metricas", { rango: safeRange }),
-    fetchAdminApi<
-      | { usuariosActivos?: number; total?: number; tendencia: number | null }
-      | { usuariosActivos?: number; total?: number; tendencia: number | null }[]
-    >("buyer", "/api/admin/usuarios/activos", { rango: safeRange }),
-    fetchAdminApi<{ promedio: number } | { promedio: number }[]>(
+    fetchAdminApi(
+      "buyer",
+      "/api/admin/ordenes/metricas",
+      { rango: safeRange },
+      { schema: ordenesMetricasSchema },
+    ),
+    fetchAdminApi(
+      "buyer",
+      "/api/admin/usuarios/activos",
+      { rango: safeRange },
+      { schema: usuariosActivosSchema },
+    ),
+    fetchAdminApi(
       "feedback",
       "/api/admin/calificaciones/promedio",
       { rango: safeRange },
+      { schema: calificacionPromedioSchema },
     ),
   ]);
 
@@ -150,10 +152,11 @@ export async function getRevenueData(
     }
   }
 
-  return fetchAdminApi<{ fecha: string; revenue: number }[]>(
+  return fetchAdminApi(
     "buyer",
     "/api/admin/ordenes/serie-temporal",
     { rango: safeRange },
+    { schema: revenueSerieTemporalSchema },
   );
 }
 
@@ -215,9 +218,12 @@ export async function getOrderStatusData(
     }
   }
 
-  const data = await fetchAdminApi<
-    { estado: string; cantidad: number }[] | Record<string, number>
-  >("buyer", "/api/admin/metricas/ordenes/por-estado", { rango: safeRange });
+  const data = await fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/ordenes/por-estado",
+    { rango: safeRange },
+    { schema: ordenesPorEstadoSchema },
+  );
 
   if (Array.isArray(data)) {
     return data.map((item) => ({

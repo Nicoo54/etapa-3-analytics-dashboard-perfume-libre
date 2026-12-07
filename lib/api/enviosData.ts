@@ -1,5 +1,11 @@
 import { sanitizeRange } from "@/lib/utils";
 import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  distribucionEstadosEnvioSchema,
+  enviosKpisSchema,
+  enviosPorOperadorSchema,
+  volumenEnviosDiaSchema,
+} from "./schemas";
 
 export async function getEnviosKPIs(rango: string = "30d") {
   const safeRange = sanitizeRange(rango);
@@ -20,10 +26,12 @@ export async function getEnviosKPIs(rango: string = "30d") {
     }
   }
 
-  const data = await fetchAdminApi<
-    | { enTransito: number; entregados: number; tiempoPromedio: number }
-    | { enTransito: number; entregados: number; tiempoPromedio: number }[]
-  >("shipping", "/api/admin/metricas/kpis", { rango: safeRange });
+  const data = await fetchAdminApi(
+    "shipping",
+    "/api/admin/metricas/kpis",
+    { rango: safeRange },
+    { schema: enviosKpisSchema },
+  );
   return unwrapSingle(data);
 }
 
@@ -59,10 +67,11 @@ export async function getDistribucionEstados(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ estado: string; cantidad: number }[]>(
+  return fetchAdminApi(
     "shipping",
     "/api/admin/metricas/estados",
     { rango: safeRange },
+    { schema: distribucionEstadosEnvioSchema },
   );
 }
 
@@ -95,10 +104,11 @@ export async function getEnviosPorOperador(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ operador: string; envios: number }[]>(
+  return fetchAdminApi(
     "shipping",
     "/api/admin/metricas/operadores",
     { rango: safeRange },
+    { schema: enviosPorOperadorSchema },
   );
 }
 
@@ -139,9 +149,10 @@ export async function getVolumenEnviosDia(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ fecha: string; despachados: number }[]>(
+  return fetchAdminApi(
     "shipping",
     "/api/admin/metricas/volumen-diario",
     { rango: safeRange },
+    { schema: volumenEnviosDiaSchema },
   );
 }

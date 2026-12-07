@@ -242,13 +242,13 @@ _Ninguno._
 
 ```json
 [
-  { "dia": "Lunes", "ordenes": 120 },
-  { "dia": "Martes", "ordenes": 95 },
-  { "dia": "Miércoles", "ordenes": 110 },
-  { "dia": "Jueves", "ordenes": 140 },
-  { "dia": "Viernes", "ordenes": 210 },
-  { "dia": "Sábado", "ordenes": 250 },
-  { "dia": "Domingo", "ordenes": 180 }
+  { "fecha": "Lun", "ordenes": 120 },
+  { "fecha": "Mar", "ordenes": 95 },
+  { "fecha": "Mié", "ordenes": 110 },
+  { "fecha": "Jueves", "ordenes": 140 },
+  { "fecha": "Viernes", "ordenes": 210 },
+  { "fecha": "Sábado", "ordenes": 250 },
+  { "fecha": "Domingo", "ordenes": 180 }
 ]
 ```
 
@@ -382,12 +382,12 @@ _Ninguno._
 
 ```json
 [
-  { "mes": "Ene", "compradores": 300 },
-  { "mes": "Feb", "compradores": 450 },
-  { "mes": "Mar", "compradores": 580 },
-  { "mes": "Abr", "compradores": 750 },
-  { "mes": "May", "compradores": 820 },
-  { "mes": "Jun", "compradores": 910 }
+  { "fecha": "Ene", "compradores": 300, "vendedores": 40 },
+  { "fecha": "Feb", "compradores": 450, "vendedores": 55 },
+  { "fecha": "Mar", "compradores": 580, "vendedores": 70 },
+  { "fecha": "Abr", "compradores": 750, "vendedores": 85 },
+  { "fecha": "May", "compradores": 820, "vendedores": 90 },
+  { "fecha": "Jun", "compradores": 910, "vendedores": 110 }
 ]
 ```
 
@@ -607,12 +607,12 @@ _Ninguno._
 
 ```json
 [
-  { "mes": "Ene", "vendedores": 300 },
-  { "mes": "Feb", "vendedores": 450 },
-  { "mes": "Mar", "vendedores": 580 },
-  { "mes": "Abr", "vendedores": 750 },
-  { "mes": "May", "vendedores": 820 },
-  { "mes": "Jun", "vendedores": 910 }
+  { "fecha": "Ene", "compradores": 300, "vendedores": 40 },
+  { "fecha": "Feb", "compradores": 450, "vendedores": 55 },
+  { "fecha": "Mar", "compradores": 580, "vendedores": 70 },
+  { "fecha": "Abr", "compradores": 750, "vendedores": 85 },
+  { "fecha": "May", "compradores": 820, "vendedores": 90 },
+  { "fecha": "Jun", "compradores": 910, "vendedores": 110 }
 ]
 ```
 
@@ -646,7 +646,7 @@ _Ninguno._
 [
   {
     "enTransito": 142,
-    "entregadosHoy": 38,
+    "entregados": 980,
     "tiempoPromedio": 2.4
   }
 ]
@@ -681,12 +681,10 @@ _Ninguno._
 
 ```json
 [
-  [
-    { "estado": "En Preparación", "cantidad": 85 },
-    { "estado": "Retirado", "cantidad": 40 },
-    { "estado": "En Tránsito", "cantidad": 142 },
-    { "estado": "Entregado", "cantidad": 320 }
-  ]
+  { "estado": "En Preparación", "cantidad": 85 },
+  { "estado": "Retirado", "cantidad": 40 },
+  { "estado": "En Tránsito", "cantidad": 142 },
+  { "estado": "Entregado", "cantidad": 320 }
 ]
 ```
 
@@ -716,11 +714,9 @@ _Ninguno._
 
 ```json
 [
-  [
-    { "operador": "Andreani", "envios": 310 },
-    { "operador": "Correo Argentino", "envios": 185 },
-    { "operador": "OCASA", "envios": 92 }
-  ]
+  { "operador": "Andreani", "envios": 310 },
+  { "operador": "Correo Argentino", "envios": 185 },
+  { "operador": "OCASA", "envios": 92 }
 ]
 ```
 
@@ -750,15 +746,13 @@ _Ninguno._
 
 ```json
 [
-  [
-    { "dia": "Lun", "despachados": 45 },
-    { "dia": "Mar", "despachados": 52 },
-    { "dia": "Mié", "despachados": 38 },
-    { "dia": "Jue", "despachados": 65 },
-    { "dia": "Vie", "despachados": 80 },
-    { "dia": "Sáb", "despachados": 20 },
-    { "dia": "Dom", "despachados": 5 }
-  ]
+  { "fecha": "Lun", "despachados": 45 },
+  { "fecha": "Mar", "despachados": 52 },
+  { "fecha": "Mié", "despachados": 38 },
+  { "fecha": "Jue", "despachados": 65 },
+  { "fecha": "Vie", "despachados": 80 },
+  { "fecha": "Sáb", "despachados": 20 },
+  { "fecha": "Dom", "despachados": 5 }
 ]
 ```
 
@@ -930,7 +924,7 @@ _Ninguno._
 ```json
 [
   {
-    "calificacionPromedio": 4.3
+    "promedio": 4.3
   }
 ]
 ```

@@ -1,3 +1,5 @@
+import type { z } from "zod";
+
 export type UpstreamService = "buyer" | "seller" | "shipping" | "feedback";
 
 const SERVICE_BASE_URLS: Record<UpstreamService, string> = {
@@ -7,7 +9,8 @@ const SERVICE_BASE_URLS: Record<UpstreamService, string> = {
   feedback: process.env.FEEDBACK_API_URL || "https://feedback-app.vercel.app",
 };
 
-export interface FetchAdminApiOptions {
+export interface FetchAdminApiOptions<T> {
+  schema: z.ZodType<T>;
   revalidate?: number;
   timeoutMs?: number;
 }
@@ -15,8 +18,8 @@ export interface FetchAdminApiOptions {
 export async function fetchAdminApi<T>(
   service: UpstreamService,
   path: string,
-  params?: Record<string, string | number | undefined>,
-  options: FetchAdminApiOptions = {},
+  params: Record<string, string | number | undefined> | undefined,
+  options: FetchAdminApiOptions<T>,
 ): Promise<T> {
   const url = new URL(path, SERVICE_BASE_URLS[service]);
 
@@ -45,7 +48,18 @@ export async function fetchAdminApi<T>(
     throw new Error(message);
   }
 
-  return (await res.json()) as T;
+  const raw: unknown = await res.json();
+  const parsed = options.schema.safeParse(raw);
+
+  if (!parsed.success) {
+    const message = `Contrato inválido en ${service} (${path}): ${parsed.error.issues
+      .map((i) => `${i.path.join(".")}: ${i.message}`)
+      .join(", ")}`;
+    console.error(message);
+    throw new Error(message);
+  }
+
+  return parsed.data;
 }
 
 export function unwrapSingle<T>(data: T | T[]): T {

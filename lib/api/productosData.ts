@@ -1,5 +1,11 @@
 import { sanitizeRange } from "@/lib/utils";
 import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  distribucionCategoriasSchema,
+  productosKpisSchema,
+  topProductosSchema,
+  ultimosProductosSchema,
+} from "./schemas";
 
 export async function getProductosKPIs() {
   const useRealApi = process.env.USE_REAL_API === "true";
@@ -13,10 +19,12 @@ export async function getProductosKPIs() {
     };
   }
 
-  const data = await fetchAdminApi<
-    | { total: number; activos: number; pausados: number }
-    | { total: number; activos: number; pausados: number }[]
-  >("seller", "/api/admin/metricas/productos/kpis");
+  const data = await fetchAdminApi(
+    "seller",
+    "/api/admin/metricas/productos/kpis",
+    undefined,
+    { schema: productosKpisSchema },
+  );
   return unwrapSingle(data);
 }
 
@@ -58,10 +66,11 @@ export async function getTopProductos(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ titulo: string; vendidas: number }[]>(
+  return fetchAdminApi(
     "seller",
     "/api/admin/metricas/productos/top",
     { rango: safeRange },
+    { schema: topProductosSchema },
   );
 }
 
@@ -96,10 +105,11 @@ export async function getDistribucionCategorias(rango: string = "30d") {
     }
   }
 
-  const data = await fetchAdminApi<{ categoria: string; cantidad: number }[]>(
+  const data = await fetchAdminApi(
     "seller",
     "/api/admin/metricas/productos/categorias",
     { rango: safeRange },
+    { schema: distribucionCategoriasSchema },
   );
   return data.map((d) => ({
     ...d,
@@ -152,13 +162,10 @@ export async function getUltimosProductos() {
     return baseMock;
   }
 
-  return fetchAdminApi<
-    {
-      producto_id: number;
-      titulo: string;
-      precio: number;
-      stock: number;
-      estado: string;
-    }[]
-  >("seller", "/api/admin/productos/ultimos", { limit: 10 });
+  return fetchAdminApi(
+    "seller",
+    "/api/admin/productos/ultimos",
+    { limit: 10 },
+    { schema: ultimosProductosSchema },
+  );
 }

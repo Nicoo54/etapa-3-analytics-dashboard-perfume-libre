@@ -1,5 +1,11 @@
 import { sanitizeRange } from "@/lib/utils";
 import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  calificacionesKpisSchema,
+  distribucionCalificacionesSchema,
+  evolucionPromedioSchema,
+  vendedoresEnRiesgoSchema,
+} from "./schemas";
 
 export async function getCalificacionesKPIs(rango: string = "30d") {
   const safeRange = sanitizeRange(rango);
@@ -27,20 +33,12 @@ export async function getCalificacionesKPIs(rango: string = "30d") {
     }
   }
 
-  const data = await fetchAdminApi<
-    | {
-        promedioResenas: number;
-        totalResenas: number;
-        reportesPendientes: number;
-      }
-    | {
-        promedioResenas: number;
-        totalResenas: number;
-        reportesPendientes: number;
-      }[]
-  >("feedback", "/api/admin/metricas/calificaciones/kpis", {
-    rango: safeRange,
-  });
+  const data = await fetchAdminApi(
+    "feedback",
+    "/api/admin/metricas/calificaciones/kpis",
+    { rango: safeRange },
+    { schema: calificacionesKpisSchema },
+  );
   return unwrapSingle(data);
 }
 
@@ -86,10 +84,11 @@ export async function getDistribucionCalificaciones(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ estrellas: number; cantidad: number }[]>(
+  return fetchAdminApi(
     "feedback",
     "/api/admin/metricas/calificaciones/distribucion",
     { rango: safeRange },
+    { schema: distribucionCalificacionesSchema },
   );
 }
 
@@ -130,10 +129,11 @@ export async function getEvolucionPromedio(rango: string = "30d") {
     }
   }
 
-  return fetchAdminApi<{ mes: string; promedio: number }[]>(
+  return fetchAdminApi(
     "feedback",
     "/api/admin/metricas/calificaciones/evolucion",
     { rango: safeRange },
+    { schema: evolucionPromedioSchema },
   );
 }
 
@@ -160,7 +160,10 @@ export async function getVendedoresEnRiesgo() {
     return baseMock;
   }
 
-  return fetchAdminApi<
-    { id: string; nombre: string; promedio: number; resenas: number }[]
-  >("seller", "/api/admin/vendedores/riesgo");
+  return fetchAdminApi(
+    "seller",
+    "/api/admin/vendedores/riesgo",
+    undefined,
+    { schema: vendedoresEnRiesgoSchema },
+  );
 }
