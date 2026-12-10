@@ -91,7 +91,7 @@ function ExportButtonInner() {
       <button
         onClick={() => setOpen(!open)}
         disabled={loading}
-        className="bg-primary text-primary-foreground px-4 py-1.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity flex items-center space-x-2 disabled:opacity-50"
+        className="h-8 bg-primary text-primary-foreground px-3 rounded-sm text-xs font-medium hover:opacity-90 transition-opacity flex items-center space-x-1.5 disabled:opacity-50"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin mr-1" />
@@ -104,7 +104,7 @@ function ExportButtonInner() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-background border border-border ring-1 ring-black/5 z-50 py-1">
+          <div className="absolute right-0 mt-1.5 w-56 rounded-sm shadow-md bg-card border border-border/60 z-50 py-1">
             <button
               onClick={handleExportCurrentPage}
               className="w-full text-left px-4 py-2 text-sm text-foreground hover:bg-muted flex items-center space-x-2 transition-colors"
@@ -129,7 +129,7 @@ function ExportButtonInner() {
 export function ExportButton() {
   return (
     <Suspense
-      fallback={<div className="h-9 w-24 bg-muted animate-pulse rounded-md" />}
+      fallback={<div className="h-8 w-24 bg-muted animate-pulse rounded-sm" />}
     >
       <ExportButtonInner />
     </Suspense>

@@ -38,7 +38,7 @@ export function CatalogTable({
       <CardHeader>
         <CardTitle>Últimos Productos Publicados</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>

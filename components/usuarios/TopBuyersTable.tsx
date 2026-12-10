@@ -25,7 +25,7 @@ export function TopBuyersTable({
       <CardHeader>
         <CardTitle>Top 10 Compradores (Por Gasto Total)</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>

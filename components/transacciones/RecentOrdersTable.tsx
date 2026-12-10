@@ -39,7 +39,7 @@ export function RecentOrdersTable({
       <CardHeader>
         <CardTitle>Últimas Órdenes Procesadas</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>

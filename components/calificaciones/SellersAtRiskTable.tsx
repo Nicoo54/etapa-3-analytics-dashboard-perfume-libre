@@ -22,7 +22,7 @@ export function SellersAtRiskTable({
           Vendedores en Riesgo (Promedio &lt; 3.0)
         </CardTitle>
       </CardHeader>
-      <CardContent className="">
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>

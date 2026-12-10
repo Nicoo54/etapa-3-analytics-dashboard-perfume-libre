@@ -1,4 +1,4 @@
-import { MetricCard } from "@/components/MetricCard";
+﻿import { MetricCard } from "@/components/MetricCard";
 import { OrdersByDayChart } from "@/components/transacciones/OrdersByDayChart";
 import { RecentOrdersTable } from "@/components/transacciones/RecentOrdersTable";
 import { RevenueLineChart } from "@/components/transacciones/RevenueLineChart";

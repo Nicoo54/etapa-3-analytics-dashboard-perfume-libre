@@ -1,4 +1,4 @@
-import {
+﻿import {
   getCalificacionesKPIs,
   getDistribucionCalificaciones,
   getEvolucionPromedio,

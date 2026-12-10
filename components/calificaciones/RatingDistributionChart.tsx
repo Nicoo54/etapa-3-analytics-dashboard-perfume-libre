@@ -10,7 +10,7 @@ import {
 import { Star } from "lucide-react";
 
 const chartConfig = {
-  cantidad: { label: "Cantidad de Reseñas", color: "var(--chart-5)" },
+  cantidad: { label: "Cantidad de Reseñas", color: "var(--chart-2)" },
 };
 
 // Este componente se utiliza para mostrar las marcas del eje Y
@@ -36,7 +36,7 @@ const CustomYAxisTick = ({
       </text>
 
       <foreignObject x={-16} y={-8} width={16} height={16}>
-        <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
+        <Star className="w-3.5 h-3.5 text-accent fill-accent" />
       </foreignObject>
     </g>
   );
