@@ -5,7 +5,11 @@ import {
   getTopCompradores,
   getUsuariosKPIs,
 } from "../api/usuariosData";
-import { addSheetFromJson } from "./excelHelpers";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
 export async function exportUsuarios(wb: ExcelJS.Workbook, rango: string) {
   const [kpis, crecimiento, roles, topCompradores] = await Promise.all([
@@ -19,26 +23,53 @@ export async function exportUsuarios(wb: ExcelJS.Workbook, rango: string) {
 
   const kpiFlat = [
     {
-      Metrica: "Total Registrados",
+      Métrica: "Período",
+      Valor: getExportRangeLabel(rango),
+    },
+    {
+      Métrica: "Fecha de Exportación",
+      Valor: getExportTimestamp(),
+    },
+    {
+      Métrica: "Total Registrados",
       Valor: kpis.totalUsuarios,
     },
     esHistorico
       ? {
-          Metrica: "Valor de Vida del Cliente (LTV)",
+          Métrica: "Valor de Vida del Cliente (LTV) ($)",
           Valor: kpis.ltv,
         }
       : {
-          Metrica: "Nuevos usuarios",
+          Métrica: "Nuevos Usuarios",
           Valor: kpis.nuevosUsuarios,
         },
     {
-      Metrica: "Compradores Recurrentes",
+      Métrica: "Compradores Recurrentes",
       Valor: kpis.compradoresRecurrentes,
     },
   ];
 
+  const crecimientoFormateado = crecimiento.map((c) => ({
+    Fecha: c.fecha,
+    Usuarios: c.usuarios,
+  }));
+
+  const rolesFormateados = roles.map((r) => ({
+    Fecha: r.fecha,
+    Compradores: r.compradores,
+    Vendedores: r.vendedores,
+  }));
+
+  const compradoresFormateados = topCompradores.map((c) => ({
+    ID: c.id,
+    Nombre: c.nombre,
+    Email: c.email,
+    Órdenes: c.ordenes,
+    "Total Gastado ($)": c.gastado,
+  }));
+
   addSheetFromJson(wb, "Resumen KPI", kpiFlat);
-  addSheetFromJson(wb, "Crecimiento de usuarios", crecimiento);
-  addSheetFromJson(wb, "Compradores vs Vendedores", roles);
-  addSheetFromJson(wb, "Top Compradores", topCompradores);
+  addSheetFromJson(wb, "Crecimiento de Usuarios", crecimientoFormateado);
+  addSheetFromJson(wb, "Compradores vs Vendedores", rolesFormateados);
+  addSheetFromJson(wb, "Top Compradores", compradoresFormateados);
 }

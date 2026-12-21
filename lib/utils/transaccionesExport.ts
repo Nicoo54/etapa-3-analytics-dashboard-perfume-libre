@@ -6,7 +6,11 @@ import {
   getUltimasOrdenes,
 } from "@/lib/api/transaccionesData";
 import { obtenerLabelEstado } from "@/lib/estados";
-import { addSheetFromJson } from "./excelHelpers";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
 const MAX_EXPORT_ORDERS = 100;
 
@@ -19,13 +23,25 @@ export async function exportTransacciones(wb: ExcelJS.Workbook, rango: string) {
   ]);
 
   const kpisParaExcel = [
-    { Metrica: "Ticket Promedio", Valor: kpis.ticketPromedio },
-    { Metrica: "Tasa de Conversión (%)", Valor: kpis.tasaConversion },
-    { Metrica: "Órdenes Canceladas", Valor: kpis.ordenesCanceladas },
+    { Métrica: "Período", Valor: getExportRangeLabel(rango) },
+    { Métrica: "Fecha de Exportación", Valor: getExportTimestamp() },
+    { Métrica: "Ticket Promedio ($)", Valor: kpis.ticketPromedio },
+    { Métrica: "Tasa de Conversión (%)", Valor: kpis.tasaConversion },
+    { Métrica: "Órdenes Canceladas", Valor: kpis.ordenesCanceladas },
   ];
 
+  const revenueFormateado = revenue.map((r) => ({
+    Fecha: r.fecha,
+    "Ingresos Acumulados ($)": r.acumulado,
+  }));
+
+  const ordenesDiaFormateado = ordenesDia.map((d) => ({
+    Fecha: d.fecha,
+    Órdenes: d.ordenes,
+  }));
+
   const ordenesFormateadas = ordenesDetalle.map((orden) => ({
-    "ID Órden": orden.id,
+    "ID Orden": orden.id,
     Cliente: orden.cliente,
     Fecha: orden.fecha,
     "Monto ($)": orden.monto,
@@ -33,7 +49,7 @@ export async function exportTransacciones(wb: ExcelJS.Workbook, rango: string) {
   }));
 
   addSheetFromJson(wb, "Resumen KPI", kpisParaExcel);
-  addSheetFromJson(wb, "Revenue Acumulado", revenue);
-  addSheetFromJson(wb, "Volumen de Ordenes", ordenesDia);
+  addSheetFromJson(wb, "Revenue Acumulado", revenueFormateado);
+  addSheetFromJson(wb, "Volumen de Órdenes", ordenesDiaFormateado);
   addSheetFromJson(wb, "Detalle de Órdenes", ordenesFormateadas);
 }
