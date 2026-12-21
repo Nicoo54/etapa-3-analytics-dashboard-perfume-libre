@@ -8,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { normalizarEstadoOrden, obtenerLabelEstado } from "@/lib/estados";
 
 export function RecentOrdersTable({
   data,
@@ -20,15 +21,18 @@ export function RecentOrdersTable({
     estado: string;
   }[];
 }) {
-  // Función helper para pintar los badges según el estado
+  // Función helper para pintar los badges según el estado unificado
   const getBadgeVariant = (estado: string) => {
-    switch (estado) {
-      case "completada":
+    switch (normalizarEstadoOrden(estado)) {
+      case "ENTREGADO":
+      case "PAGADO":
         return "default";
-      case "en_curso":
+      case "PREPARANDO":
+      case "EN_TRANSITO":
         return "secondary";
-      case "cancelada":
+      case "CANCELADO":
         return "destructive";
+      case "PENDIENTE":
       default:
         return "outline";
     }
@@ -58,7 +62,7 @@ export function RecentOrdersTable({
                 <TableCell>{orden.fecha}</TableCell>
                 <TableCell>
                   <Badge variant={getBadgeVariant(orden.estado)}>
-                    {orden.estado.replace("_", " ").toUpperCase()}
+                    {obtenerLabelEstado(orden.estado)}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right font-semibold">

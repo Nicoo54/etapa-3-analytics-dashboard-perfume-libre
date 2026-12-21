@@ -4,7 +4,12 @@ import {
   getOverviewMetricas,
   getRevenueData,
 } from "../api/overviewData";
-import { addSheetFromJson } from "./excelHelpers";
+import { obtenerLabelEstado } from "../estados";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
 export async function exportGeneral(wb: ExcelJS.Workbook, rango: string) {
   const [metrics, revenue, status] = await Promise.all([
@@ -15,33 +20,48 @@ export async function exportGeneral(wb: ExcelJS.Workbook, rango: string) {
 
   const sheetData = [
     {
-      Metrica: "Total Órdenes",
+      Métrica: "Período",
+      Valor: getExportRangeLabel(rango),
+      "Tendencia (%)": "N/A",
+    },
+    {
+      Métrica: "Fecha de Exportación",
+      Valor: getExportTimestamp(),
+      "Tendencia (%)": "N/A",
+    },
+    {
+      Métrica: "Total Órdenes",
       Valor: metrics.totalOrdenes.valor,
-      Tendencia: metrics.totalOrdenes.tendencia ?? "N/A",
+      "Tendencia (%)": metrics.totalOrdenes.tendencia ?? "N/A",
     },
     {
-      Metrica: "Ingresos Totales ($)",
+      Métrica: "Ingresos Totales ($)",
       Valor: metrics.revenueTotal.valor,
-      Tendencia: metrics.revenueTotal.tendencia ?? "N/A",
+      "Tendencia (%)": metrics.revenueTotal.tendencia ?? "N/A",
     },
     {
-      Metrica: "Usuarios Activos",
+      Métrica: "Usuarios Activos",
       Valor: metrics.usuariosActivos.valor,
-      Tendencia: metrics.usuariosActivos.tendencia ?? "N/A",
+      "Tendencia (%)": metrics.usuariosActivos.tendencia ?? "N/A",
     },
     {
-      Metrica: "Calificación Promedio",
+      Métrica: "Calificación Promedio",
       Valor: metrics.calificacionPromedio,
-      Tendencia: "N/A",
+      "Tendencia (%)": "N/A",
     },
   ];
 
+  const revenueData = revenue.map((item) => ({
+    Fecha: item.fecha,
+    "Ingresos ($)": item.revenue,
+  }));
+
   const statusData = status.map((item) => ({
-    Estado: item.estado,
+    Estado: obtenerLabelEstado(item.estado),
     Cantidad: item.cantidad,
   }));
 
   addSheetFromJson(wb, "Resumen KPI", sheetData);
-  addSheetFromJson(wb, "Ingresos por Fecha", revenue);
+  addSheetFromJson(wb, "Ingresos por Fecha", revenueData);
   addSheetFromJson(wb, "Órdenes por Estado", statusData);
 }

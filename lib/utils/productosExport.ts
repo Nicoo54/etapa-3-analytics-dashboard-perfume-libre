@@ -5,7 +5,11 @@ import {
   getTopProductos,
   getUltimosProductos,
 } from "../api/productosData";
-import { addSheetFromJson } from "./excelHelpers";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
 export async function exportProductos(wb: ExcelJS.Workbook, rango: string) {
   const [kpis, top, categorias, ultimos] = await Promise.all([
@@ -16,13 +20,33 @@ export async function exportProductos(wb: ExcelJS.Workbook, rango: string) {
   ]);
 
   const kpisParaExcel = [
-    { Metrica: "Total productos", Valor: kpis.total },
-    { Metrica: "Productos Activos", Valor: kpis.activos },
-    { Metrica: "Productos pausados", Valor: kpis.pausados },
+    { Métrica: "Período", Valor: getExportRangeLabel(rango) },
+    { Métrica: "Fecha de Exportación", Valor: getExportTimestamp() },
+    { Métrica: "Total de Productos", Valor: kpis.total },
+    { Métrica: "Productos Activos", Valor: kpis.activos },
+    { Métrica: "Productos Pausados", Valor: kpis.pausados },
   ];
 
+  const topFormateado = top.map((p) => ({
+    Producto: p.titulo,
+    "Unidades Vendidas": p.vendidas,
+  }));
+
+  const categoriasFormateadas = categorias.map((c) => ({
+    Categoría: c.categoria,
+    Cantidad: c.cantidad,
+  }));
+
+  const ultimosFormateados = ultimos.map((p) => ({
+    "ID Producto": p.producto_id,
+    Título: p.titulo,
+    "Precio ($)": p.precio,
+    Stock: p.stock,
+    Estado: p.estado,
+  }));
+
   addSheetFromJson(wb, "Resumen KPI", kpisParaExcel);
-  addSheetFromJson(wb, "Productos mas vendidos", top);
-  addSheetFromJson(wb, "Distribución por Categoría", categorias);
-  addSheetFromJson(wb, "Ultimos productos agregados", ultimos);
+  addSheetFromJson(wb, "Productos Más Vendidos", topFormateado);
+  addSheetFromJson(wb, "Distribución por Categoría", categoriasFormateadas);
+  addSheetFromJson(wb, "Últimos Productos", ultimosFormateados);
 }

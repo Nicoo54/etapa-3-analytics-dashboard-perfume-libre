@@ -97,6 +97,9 @@
   --color-chart-delivered: var(--chart-delivered);
   --color-chart-transit: var(--chart-transit);
   --color-chart-preparing: var(--chart-preparing);
+  --color-chart-paid: var(--chart-paid);
+  --color-chart-pending: var(--chart-pending);
+  --color-chart-cancelled: var(--chart-cancelled);
 }
 
 :root {
@@ -131,9 +134,9 @@
 
   --chart-1: #1c1510;
   --chart-2: #c9a96e;
-  --chart-3: #6e655f;
-  --chart-4: #2d7a58;
-  --chart-5: #c0392b;
+  --chart-3: #2d7a58;
+  --chart-4: #2b6cb0;
+  --chart-5: #9f4a54;
 
   --radius: 0.25rem;
 
@@ -147,8 +150,11 @@
   --sidebar-ring: #c9a96e;
 
   --chart-delivered: #2d7a58;
-  --chart-transit: #c9a96e;
-  --chart-preparing: #7a6f67;
+  --chart-transit: #2b6cb0;
+  --chart-preparing: #c9a96e;
+  --chart-paid: #0d9488;
+  --chart-pending: #64748b;
+  --chart-cancelled: #c0392b;
 }
 
 .dark {
@@ -181,10 +187,10 @@
   --ring: #c9a96e;
 
   --chart-1: #c9a96e;
-  --chart-2: #f5f1ea;
-  --chart-3: #a59b93;
-  --chart-4: #45a87a;
-  --chart-5: #e05244;
+  --chart-2: #60a5fa;
+  --chart-3: #45a87a;
+  --chart-4: #f5f1ea;
+  --chart-5: #c06c84;
 
   --sidebar: #18130f;
   --sidebar-foreground: #f5f1ea;
@@ -196,8 +202,11 @@
   --sidebar-ring: #c9a96e;
 
   --chart-delivered: #45a87a;
-  --chart-transit: #c9a96e;
-  --chart-preparing: #a59b93;
+  --chart-transit: #60a5fa;
+  --chart-preparing: #d4af6a;
+  --chart-paid: #2dd4bf;
+  --chart-pending: #94a3b8;
+  --chart-cancelled: #e05244;
 }
 
 @layer utilities {

@@ -8,7 +8,12 @@ import { getProductosKPIs, getTopProductos } from "../api/productosData";
 import { getVendedoresEnRiesgo } from "../api/calificacionesData";
 import { getEnviosKPIs } from "../api/enviosData";
 import { getTopCompradores, getUsuariosKPIs } from "../api/usuariosData";
-import { addSheetFromJson } from "./excelHelpers";
+import { obtenerLabelEstado } from "../estados";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
 const MAX_EXPORT_ORDERS = 100;
 
@@ -37,13 +42,23 @@ export async function exportAll(wb: ExcelJS.Workbook, rango: string) {
 
   const resumenEjecutivo = [
     {
+      Categoría: "REPORTE",
+      Métrica: "Período",
+      Valor: getExportRangeLabel(rango),
+    },
+    {
+      Categoría: "REPORTE",
+      Métrica: "Fecha de Exportación",
+      Valor: getExportTimestamp(),
+    },
+    {
       Categoría: "FINANZAS",
-      Métrica: "Ingresos Totales",
+      Métrica: "Ingresos Totales ($)",
       Valor: metricsOverview.revenueTotal.valor,
     },
     {
       Categoría: "FINANZAS",
-      Métrica: "Ticket Promedio",
+      Métrica: "Ticket Promedio ($)",
       Valor: transaccionesKpis.ticketPromedio,
     },
     {
@@ -58,7 +73,7 @@ export async function exportAll(wb: ExcelJS.Workbook, rango: string) {
     },
     {
       Categoría: "USUARIOS",
-      Métrica: "Valor de Vida del Cliente (LTV)",
+      Métrica: "Valor de Vida del Cliente (LTV) ($)",
       Valor: usuariosKpis.ltv ?? "N/A",
     },
     {
@@ -82,24 +97,41 @@ export async function exportAll(wb: ExcelJS.Workbook, rango: string) {
 
   if (ultimasOrdenes && ultimasOrdenes.length > 0) {
     const ordenesFormateadas = ultimasOrdenes.map((o) => ({
-      ID: o.id,
+      "ID Orden": o.id,
       Fecha: o.fecha,
       Cliente: o.cliente,
-      Monto: o.monto,
-      Estado: o.estado,
+      "Monto ($)": o.monto,
+      Estado: obtenerLabelEstado(o.estado),
     }));
     addSheetFromJson(wb, "Transacciones", ordenesFormateadas);
   }
 
   if (topCompradores && topCompradores.length > 0) {
-    addSheetFromJson(wb, "Top Compradores", topCompradores);
+    const compradoresFormateados = topCompradores.map((c) => ({
+      ID: c.id,
+      Nombre: c.nombre,
+      Email: c.email,
+      Órdenes: c.ordenes,
+      "Total Gastado ($)": c.gastado,
+    }));
+    addSheetFromJson(wb, "Top Compradores", compradoresFormateados);
   }
 
   if (topProductos && topProductos.length > 0) {
-    addSheetFromJson(wb, "Top Productos", topProductos);
+    const productosFormateados = topProductos.map((p) => ({
+      Producto: p.titulo,
+      "Unidades Vendidas": p.vendidas,
+    }));
+    addSheetFromJson(wb, "Top Productos", productosFormateados);
   }
 
   if (vendedoresRiesgo && vendedoresRiesgo.length > 0) {
-    addSheetFromJson(wb, "Vendedores en Riesgo", vendedoresRiesgo);
+    const vendedoresFormateados = vendedoresRiesgo.map((v) => ({
+      ID: v.id,
+      Vendedor: v.nombre,
+      "Calificación Promedio": v.promedio,
+      "Total Reseñas": v.resenas,
+    }));
+    addSheetFromJson(wb, "Vendedores en Riesgo", vendedoresFormateados);
   }
 }
