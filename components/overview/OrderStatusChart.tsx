@@ -15,24 +15,27 @@ import { ESTADO_ORDEN_LABELS } from "@/lib/estados";
 const chartConfig = {
   ENTREGADO: {
     label: ESTADO_ORDEN_LABELS.ENTREGADO,
-    color: "var(--color-chart-delivered)",
+    color: "var(--chart-delivered)",
   },
   EN_TRANSITO: {
     label: ESTADO_ORDEN_LABELS.EN_TRANSITO,
-    color: "var(--color-chart-transit)",
+    color: "var(--chart-transit)",
   },
   PREPARANDO: {
     label: ESTADO_ORDEN_LABELS.PREPARANDO,
-    color: "var(--color-chart-preparing)",
+    color: "var(--chart-preparing)",
   },
-  PAGADO: { label: ESTADO_ORDEN_LABELS.PAGADO, color: "var(--primary)" },
+  PAGADO: {
+    label: ESTADO_ORDEN_LABELS.PAGADO,
+    color: "var(--chart-paid)",
+  },
   PENDIENTE: {
     label: ESTADO_ORDEN_LABELS.PENDIENTE,
-    color: "var(--muted-foreground)",
+    color: "var(--chart-pending)",
   },
   CANCELADO: {
     label: ESTADO_ORDEN_LABELS.CANCELADO,
-    color: "var(--destructive)",
+    color: "var(--chart-cancelled)",
   },
 };
 
