@@ -1,13 +1,13 @@
-import * as XLSX from "xlsx";
+import type ExcelJS from "exceljs";
 import {
   getDistribucionEstados,
   getEnviosKPIs,
   getEnviosPorOperador,
   getVolumenEnviosDia,
 } from "../api/enviosData";
-import { autoFitColumns } from "@/components/layout/ExportButton";
+import { addSheetFromJson } from "./excelHelpers";
 
-export async function exportEnvios(wb: XLSX.WorkBook, rango: string) {
+export async function exportEnvios(wb: ExcelJS.Workbook, rango: string) {
   const [kpis, estados, operadores, volumen] = await Promise.all([
     getEnviosKPIs(rango),
     getDistribucionEstados(rango),
@@ -21,18 +21,8 @@ export async function exportEnvios(wb: XLSX.WorkBook, rango: string) {
     { Metrica: "Tiempo Promedio de Entrega", Valor: kpis.tiempoPromedio },
   ];
 
-  const wsKpis = XLSX.utils.json_to_sheet(kpisParaExcel);
-  const wsStatusDist = XLSX.utils.json_to_sheet(estados);
-  const wsOperatorDist = XLSX.utils.json_to_sheet(operadores);
-  const wsVolume = XLSX.utils.json_to_sheet(volumen);
-
-  wsKpis["!cols"] = autoFitColumns(kpisParaExcel);
-  wsStatusDist["!cols"] = autoFitColumns(estados);
-  wsOperatorDist["!cols"] = autoFitColumns(operadores);
-  wsVolume["!cols"] = autoFitColumns(volumen);
-
-  XLSX.utils.book_append_sheet(wb, wsKpis, "Resumen KPI");
-  XLSX.utils.book_append_sheet(wb, wsStatusDist, "Distribución por Estado");
-  XLSX.utils.book_append_sheet(wb, wsOperatorDist, "Envíos por Operador");
-  XLSX.utils.book_append_sheet(wb, wsVolume, "Volumen Diario");
+  addSheetFromJson(wb, "Resumen KPI", kpisParaExcel);
+  addSheetFromJson(wb, "Distribución por Estado", estados);
+  addSheetFromJson(wb, "Envíos por Operador", operadores);
+  addSheetFromJson(wb, "Volumen Diario", volumen);
 }

@@ -24,7 +24,7 @@ export function UserGrowthChart({
   data,
   title,
 }: {
-  data: any[];
+  data: { fecha: string; usuarios: number }[];
   title: string;
 }) {
   return (

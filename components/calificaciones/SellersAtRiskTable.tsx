@@ -9,7 +9,11 @@ import {
 } from "@/components/ui/table";
 import { AlertTriangle, Star } from "lucide-react";
 
-export function SellersAtRiskTable({ data }: { data: any[] }) {
+export function SellersAtRiskTable({
+  data,
+}: {
+  data: { id: string; nombre: string; resenas: number; promedio: number }[];
+}) {
   return (
     <Card className="col-span-3 mt-6 border-destructive/20">
       <CardHeader>
@@ -18,7 +22,7 @@ export function SellersAtRiskTable({ data }: { data: any[] }) {
           Vendedores en Riesgo (Promedio &lt; 3.0)
         </CardTitle>
       </CardHeader>
-      <CardContent className="">
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>

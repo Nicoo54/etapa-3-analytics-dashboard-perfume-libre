@@ -27,7 +27,7 @@ export function RevenueLineChart({
   data,
   title,
 }: {
-  data: any[];
+  data: { fecha: string; acumulado: number }[];
   title: string;
 }) {
   return (

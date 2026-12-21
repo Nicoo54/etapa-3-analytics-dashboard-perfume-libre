@@ -16,7 +16,7 @@ export function OrdersByDayChart({
   data,
   title = "Órdenes por Días",
 }: {
-  data: any[];
+  data: { fecha: string; ordenes: number }[];
   title?: string;
 }) {
   const formatTick = (value: string) => {

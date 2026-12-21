@@ -1,3 +1,13 @@
+import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  calificacionPromedioSchema,
+  ordenesMetricasSchema,
+  ordenesPorEstadoSchema,
+  revenueSerieTemporalSchema,
+  usuariosActivosSchema,
+} from "./schemas";
+
 export interface MetricWithTrend {
   valor: number;
   tendencia: number | null;
@@ -13,12 +23,13 @@ export type OverviewMetrics = {
 export async function getOverviewMetricas(
   rango: string = "30d",
 ): Promise<OverviewMetrics> {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
     await new Promise((resolve) => setTimeout(resolve, 800));
 
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return {
           totalOrdenes: { valor: 320, tendencia: 5.2 },
@@ -51,50 +62,55 @@ export async function getOverviewMetricas(
     }
   }
 
-  try {
-    const [ordenesRes, usuariosRes, feedbackRes] = await Promise.all([
-      fetch(
-        `https://buyer-app.vercel.app/api/admin/ordenes/metricas?rango=${rango}`,
-      ),
-      fetch(
-        `https://buyer-app.vercel.app/api/admin/usuarios/activos?rango=${rango}`,
-      ),
-      fetch(
-        `https://feedback-app.vercel.app/api/admin/calificaciones/promedio?rango=${rango}`,
-      ),
-    ]);
+  const [ordenesRaw, usuariosRaw, feedbackRaw] = await Promise.all([
+    fetchAdminApi(
+      "buyer",
+      "/api/admin/ordenes/metricas",
+      { rango: safeRange },
+      { schema: ordenesMetricasSchema },
+    ),
+    fetchAdminApi(
+      "buyer",
+      "/api/admin/usuarios/activos",
+      { rango: safeRange },
+      { schema: usuariosActivosSchema },
+    ),
+    fetchAdminApi(
+      "feedback",
+      "/api/admin/calificaciones/promedio",
+      { rango: safeRange },
+      { schema: calificacionPromedioSchema },
+    ),
+  ]);
 
-    const ordenes = await ordenesRes.json();
-    const usuarios = await usuariosRes.json();
-    const feedback = await feedbackRes.json();
+  const ordenes = unwrapSingle(ordenesRaw);
+  const usuarios = unwrapSingle(usuariosRaw);
+  const feedback = unwrapSingle(feedbackRaw);
 
-    return {
-      totalOrdenes: { valor: ordenes.total, tendencia: ordenes.tendencia },
-      revenueTotal: {
-        valor: ordenes.revenue,
-        tendencia: ordenes.tendenciaRevenue,
-      },
-      usuariosActivos: { valor: usuarios.total, tendencia: usuarios.tendencia },
-      calificacionPromedio: feedback.promedio,
-    };
-  } catch (error) {
-    console.error("Error obteniendo métricas reales:", error);
-    return {
-      totalOrdenes: { valor: 0, tendencia: null },
-      revenueTotal: { valor: 0, tendencia: null },
-      usuariosActivos: { valor: 0, tendencia: null },
-      calificacionPromedio: 0,
-    };
-  }
+  return {
+    totalOrdenes: { valor: ordenes.total, tendencia: ordenes.tendencia },
+    revenueTotal: {
+      valor: ordenes.revenue,
+      tendencia: ordenes.tendenciaRevenue,
+    },
+    usuariosActivos: {
+      valor: usuarios.usuariosActivos ?? usuarios.total ?? 0,
+      tendencia: usuarios.tendencia,
+    },
+    calificacionPromedio: feedback.promedio,
+  };
 }
 
-export async function getRevenueData(rango: string = "30d") {
+export async function getRevenueData(
+  rango: string = "30d",
+): Promise<{ fecha: string; revenue: number }[]> {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
     await new Promise((resolve) => setTimeout(resolve, 600));
 
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { fecha: "Lun", revenue: 4500 },
@@ -136,27 +152,24 @@ export async function getRevenueData(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/ordenes/serie-temporal?rango=${rango}`,
-    );
-
-    if (!res.ok) throw new Error("API error");
-
-    return await res.json();
-  } catch (error) {
-    console.error("Error obteniendo revenue:", error);
-    return [];
-  }
+  return fetchAdminApi(
+    "buyer",
+    "/api/admin/ordenes/serie-temporal",
+    { rango: safeRange },
+    { schema: revenueSerieTemporalSchema },
+  );
 }
 
-export async function getOrderStatusData(rango: string = "30d") {
+export async function getOrderStatusData(
+  rango: string = "30d",
+): Promise<{ estado: string; cantidad: number; fill: string }[]> {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
     await new Promise((resolve) => setTimeout(resolve, 600));
 
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           {
@@ -205,22 +218,24 @@ export async function getOrderStatusData(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/ordenes/por-estado?rango=${rango}`,
-    );
+  const data = await fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/ordenes/por-estado",
+    { rango: safeRange },
+    { schema: ordenesPorEstadoSchema },
+  );
 
-    if (!res.ok) throw new Error("API error");
-
-    const data = await res.json();
-
-    return Object.entries(data).map(([key, value]) => ({
-      estado: key,
-      cantidad: Number(value),
-      fill: `var(--color-${key})`,
+  if (Array.isArray(data)) {
+    return data.map((item) => ({
+      estado: item.estado,
+      cantidad: Number(item.cantidad),
+      fill: `var(--color-${item.estado})`,
     }));
-  } catch (error) {
-    console.error("Error obteniendo estados:", error);
-    return [];
   }
+
+  return Object.entries(data).map(([key, value]) => ({
+    estado: key,
+    cantidad: Number(value),
+    fill: `var(--color-${key})`,
+  }));
 }

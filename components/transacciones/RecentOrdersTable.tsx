@@ -9,7 +9,17 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
-export function RecentOrdersTable({ data }: { data: any[] }) {
+export function RecentOrdersTable({
+  data,
+}: {
+  data: {
+    id: string;
+    cliente: string;
+    fecha: string;
+    monto: number;
+    estado: string;
+  }[];
+}) {
   // Función helper para pintar los badges según el estado
   const getBadgeVariant = (estado: string) => {
     switch (estado) {
@@ -29,7 +39,7 @@ export function RecentOrdersTable({ data }: { data: any[] }) {
       <CardHeader>
         <CardTitle>Últimas Órdenes Procesadas</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>

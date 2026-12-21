@@ -1,4 +1,4 @@
-import {
+﻿import {
   getEnviosKPIs,
   getDistribucionEstados,
   getEnviosPorOperador,
@@ -9,7 +9,7 @@ import { CarrierBarChart } from "@/components/envios/CarrierBarChart";
 import { ShippingVolumeChart } from "@/components/envios/ShippingVolumeChart";
 import { MetricCard } from "@/components/MetricCard";
 import { Clock, PackageCheck, Truck } from "lucide-react";
-import { getDateRangeLabel } from "@/lib/utils";
+import { getDateRangeLabel, sanitizeRange } from "@/lib/utils";
 
 export default async function EnviosPage({
   searchParams,
@@ -17,7 +17,7 @@ export default async function EnviosPage({
   searchParams: Promise<{ rango?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  const rango = resolvedSearchParams?.rango || "30d";
+  const rango = sanitizeRange(resolvedSearchParams?.rango);
 
   const [kpis, estadosData, operadorData, volumenData] = await Promise.all([
     getEnviosKPIs(rango),

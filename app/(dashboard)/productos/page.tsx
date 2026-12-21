@@ -1,4 +1,4 @@
-import {
+﻿import {
   getProductosKPIs,
   getTopProductos,
   getDistribucionCategorias,
@@ -8,6 +8,7 @@ import { TopProductsChart } from "@/components/productos/TopProductsChart";
 import { CategoryDonutChart } from "@/components/productos/CategoryDonutChart";
 import { CatalogTable } from "@/components/productos/CatalogTable";
 import { MetricCard } from "@/components/MetricCard";
+import { sanitizeRange } from "@/lib/utils";
 import { Database, Eye, PauseCircle } from "lucide-react";
 
 export default async function ProductosPage({
@@ -16,7 +17,7 @@ export default async function ProductosPage({
   searchParams: Promise<{ rango?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
-  const rango = resolvedSearchParams?.rango || "30d";
+  const rango = sanitizeRange(resolvedSearchParams?.rango);
 
   const [kpis, topData, categoriaData, catalogoData] = await Promise.all([
     getProductosKPIs(),

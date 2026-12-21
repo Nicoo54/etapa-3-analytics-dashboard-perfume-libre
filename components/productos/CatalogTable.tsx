@@ -9,7 +9,17 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
-export function CatalogTable({ data }: { data: any[] }) {
+export function CatalogTable({
+  data,
+}: {
+  data: {
+    producto_id: number;
+    titulo: string;
+    stock: number;
+    estado: string;
+    precio: number;
+  }[];
+}) {
   const getEstadoBadge = (estado: string) => {
     switch (estado) {
       case "activo":
@@ -28,7 +38,7 @@ export function CatalogTable({ data }: { data: any[] }) {
       <CardHeader>
         <CardTitle>Últimos Productos Publicados</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>

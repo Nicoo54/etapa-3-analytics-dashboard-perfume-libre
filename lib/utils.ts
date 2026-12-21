@@ -13,6 +13,19 @@ export function formatCurrency(value: number) {
   return `${formatNumber(value)} $`;
 }
 
+export type DateRange = "7d" | "30d" | "mes_actual" | "all";
+
+const VALID_RANGES: ReadonlySet<string> = new Set<DateRange>([
+  "7d",
+  "30d",
+  "mes_actual",
+  "all",
+]);
+
+export function sanitizeRange(rango?: string | null): DateRange {
+  return rango && VALID_RANGES.has(rango) ? (rango as DateRange) : "30d";
+}
+
 export function getDateRangeLabel(rango: string = "30d"): string {
   switch (rango) {
     case "7d":

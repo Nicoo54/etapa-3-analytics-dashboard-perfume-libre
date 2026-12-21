@@ -18,21 +18,23 @@ export function MetricCard({
   description,
 }: MetricCardProps) {
   return (
-    <Card className="border-border/50 shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-1 hover:border-primary/30">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
+    <Card className="transition-colors hover:border-accent/60">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 py-2.5">
+        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {title}
         </CardTitle>
         {icon && <div className="text-muted-foreground">{icon}</div>}
       </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold flex items-center gap-1.5 text-foreground">
+      <CardContent className="pt-3 pb-3.5">
+        <div className="flex items-center gap-1.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
           {prefix}
           <span>{value}</span>
           {suffix}
         </div>
         {description && (
-          <p className="text-xs text-muted-foreground mt-1">{description}</p>
+          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+            {description}
+          </p>
         )}
       </CardContent>
     </Card>

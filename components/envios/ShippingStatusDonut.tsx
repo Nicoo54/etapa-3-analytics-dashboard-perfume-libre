@@ -21,7 +21,7 @@ export function ShippingStatusDonut({
   data,
   title,
 }: {
-  data: any[];
+  data: { estado: string; cantidad: number }[];
   title: string;
 }) {
   const chartData = data.map((item, index) => ({

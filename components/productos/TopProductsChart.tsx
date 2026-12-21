@@ -14,7 +14,11 @@ const chartConfig = {
 
 // Helper para formatear los nombres largos de los productos
 // ver si es necesario exportarlo a un helper global
-export function TopProductsChart({ data }: { data: any[] }) {
+export function TopProductsChart({
+  data,
+}: {
+  data: { titulo: string; vendidas: number }[];
+}) {
   const getShortName = (fullName: string) => {
     const words = fullName.split(" ");
     if (words.length > 2) return `${words[0]} ${words[1]}...`;

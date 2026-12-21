@@ -16,7 +16,7 @@ export function CarrierBarChart({
   data,
   title,
 }: {
-  data: any[];
+  data: { operador: string; envios: number }[];
   title: string;
 }) {
   return (

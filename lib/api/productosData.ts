@@ -1,3 +1,12 @@
+import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  distribucionCategoriasSchema,
+  productosKpisSchema,
+  topProductosSchema,
+  ultimosProductosSchema,
+} from "./schemas";
+
 export async function getProductosKPIs() {
   const useRealApi = process.env.USE_REAL_API === "true";
 
@@ -10,22 +19,21 @@ export async function getProductosKPIs() {
     };
   }
 
-  try {
-    const res = await fetch(
-      "https://seller-app.vercel.app/api/admin/metricas/productos/kpis",
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    return { total: 0, activos: 0, pausados: 0 };
-  }
+  const data = await fetchAdminApi(
+    "seller",
+    "/api/admin/metricas/productos/kpis",
+    undefined,
+    { schema: productosKpisSchema },
+  );
+  return unwrapSingle(data);
 }
 
 export async function getTopProductos(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { titulo: "Dior Sauvage", vendidas: 45 },
@@ -58,22 +66,20 @@ export async function getTopProductos(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/metricas/productos/top?rango=${rango}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    return [];
-  }
+  return fetchAdminApi(
+    "seller",
+    "/api/admin/metricas/productos/top",
+    { rango: safeRange },
+    { schema: topProductosSchema },
+  );
 }
 
 export async function getDistribucionCategorias(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { categoria: "Hombre", cantidad: 120 },
@@ -99,19 +105,16 @@ export async function getDistribucionCategorias(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/metricas/productos/categorias?rango=${rango}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    const data = await res.json();
-    return data.map((d: any) => ({
-      ...d,
-      fill: `var(--color-${d.categoria.toLowerCase()})`,
-    }));
-  } catch (error) {
-    return [];
-  }
+  const data = await fetchAdminApi(
+    "seller",
+    "/api/admin/metricas/productos/categorias",
+    { rango: safeRange },
+    { schema: distribucionCategoriasSchema },
+  );
+  return data.map((d) => ({
+    ...d,
+    fill: `var(--color-${d.categoria.toLowerCase()})`,
+  }));
 }
 
 export async function getUltimosProductos() {
@@ -159,13 +162,10 @@ export async function getUltimosProductos() {
     return baseMock;
   }
 
-  try {
-    const res = await fetch(
-      `https://seller-app.vercel.app/api/admin/productos/ultimos?limit=10`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    return [];
-  }
+  return fetchAdminApi(
+    "seller",
+    "/api/admin/productos/ultimos",
+    { limit: 10 },
+    { schema: ultimosProductosSchema },
+  );
 }

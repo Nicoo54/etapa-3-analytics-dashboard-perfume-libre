@@ -1,13 +1,16 @@
-import * as XLSX from "xlsx";
+import type ExcelJS from "exceljs";
 import {
   getCalificacionesKPIs,
   getDistribucionCalificaciones,
   getEvolucionPromedio,
   getVendedoresEnRiesgo,
 } from "../api/calificacionesData";
-import { autoFitColumns } from "@/components/layout/ExportButton";
+import { addSheetFromJson } from "./excelHelpers";
 
-export async function exportCalificaciones(wb: XLSX.WorkBook, rango: string) {
+export async function exportCalificaciones(
+  wb: ExcelJS.Workbook,
+  rango: string,
+) {
   const [kpis, dist, evo, riesgo] = await Promise.all([
     getCalificacionesKPIs(rango),
     getDistribucionCalificaciones(rango),
@@ -21,26 +24,8 @@ export async function exportCalificaciones(wb: XLSX.WorkBook, rango: string) {
     { Metrica: "Reportes Pendientes", Valor: kpis.reportesPendientes },
   ];
 
-  const wsKpis = XLSX.utils.json_to_sheet(kpisParaExcel);
-  const wsRatingDist = XLSX.utils.json_to_sheet(dist);
-  const wsRatingEvol = XLSX.utils.json_to_sheet(evo);
-  const wsSalesRisk = XLSX.utils.json_to_sheet(riesgo);
-
-  wsKpis["!cols"] = autoFitColumns(kpisParaExcel);
-  wsRatingDist["!cols"] = autoFitColumns(dist);
-  wsRatingEvol["!cols"] = autoFitColumns(evo);
-  wsSalesRisk["!cols"] = autoFitColumns(riesgo);
-
-  XLSX.utils.book_append_sheet(wb, wsKpis, "Resumen KPI");
-  XLSX.utils.book_append_sheet(
-    wb,
-    wsRatingDist,
-    "Distribución por Calificación",
-  );
-  XLSX.utils.book_append_sheet(
-    wb,
-    wsRatingEvol,
-    "Evolución de la Calificación",
-  );
-  XLSX.utils.book_append_sheet(wb, wsSalesRisk, "Vendedores en Riesgo");
+  addSheetFromJson(wb, "Resumen KPI", kpisParaExcel);
+  addSheetFromJson(wb, "Distribución por Calificación", dist);
+  addSheetFromJson(wb, "Evolución de la Calificación", evo);
+  addSheetFromJson(wb, "Vendedores en Riesgo", riesgo);
 }

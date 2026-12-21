@@ -24,7 +24,7 @@ export function RatingEvolutionChart({
   data,
   title,
 }: {
-  data: any[];
+  data: { mes: string; promedio: number }[];
   title: string;
 }) {
   return (
