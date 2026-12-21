@@ -43,26 +43,26 @@ export async function getDistribucionEstados(rango: string = "30d") {
     switch (safeRange) {
       case "7d":
         return [
-          { estado: "En Preparación", cantidad: 45 },
-          { estado: "Retirado", cantidad: 20 },
-          { estado: "En Tránsito", cantidad: 145 },
-          { estado: "Entregado", cantidad: 320 },
+          { estado: "PREPARANDO", cantidad: 45 },
+          { estado: "EN_TRANSITO", cantidad: 145 },
+          { estado: "ENTREGADO", cantidad: 320 },
+          { estado: "CANCELADO", cantidad: 5 },
         ];
       case "all":
         return [
-          { estado: "En Preparación", cantidad: 45 },
-          { estado: "Retirado", cantidad: 20 },
-          { estado: "En Tránsito", cantidad: 130 },
-          { estado: "Entregado", cantidad: 25400 },
+          { estado: "PREPARANDO", cantidad: 45 },
+          { estado: "EN_TRANSITO", cantidad: 130 },
+          { estado: "ENTREGADO", cantidad: 25400 },
+          { estado: "CANCELADO", cantidad: 150 },
         ];
       case "30d":
       case "mes_actual":
       default:
         return [
-          { estado: "En Preparación", cantidad: 85 },
-          { estado: "Retirado", cantidad: 40 },
-          { estado: "En Tránsito", cantidad: 142 },
-          { estado: "Entregado", cantidad: 980 },
+          { estado: "PREPARANDO", cantidad: 85 },
+          { estado: "EN_TRANSITO", cantidad: 142 },
+          { estado: "ENTREGADO", cantidad: 980 },
+          { estado: "CANCELADO", cantidad: 30 },
         ];
     }
   }

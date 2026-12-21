@@ -1,7 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   Users,
@@ -27,19 +28,29 @@ const navItems = [
   { href: "/envios", label: "Envíos", icon: Truck },
 ];
 
-export function Sidebar({
-  collapsed,
-  onToggleCollapse,
-  mobileOpen,
-  onCloseMobile,
-}: {
+function buildHrefWithRange(path: string, rango: string | null) {
+  if (!rango) return path;
+  const params = new URLSearchParams({ rango });
+  return `${path}?${params.toString()}`;
+}
+
+type SidebarProps = {
   collapsed: boolean;
   onToggleCollapse: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
-}) {
+};
+
+function SidebarInner({
+  collapsed,
+  onToggleCollapse,
+  mobileOpen,
+  onCloseMobile,
+}: SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { theme, setTheme } = useTheme();
+  const currentRange = searchParams.get("rango");
 
   return (
     <>
@@ -60,7 +71,7 @@ export function Sidebar({
       >
         <div className="h-14 shrink-0 flex items-center justify-between px-3.5 border-b border-border/60">
           <Link
-            href="/dashboard"
+            href={buildHrefWithRange("/general", currentRange)}
             onClick={(e) => {
               e.stopPropagation();
               onCloseMobile();
@@ -116,7 +127,7 @@ export function Sidebar({
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={buildHrefWithRange(item.href, currentRange)}
                 onClick={(e) => {
                   e.stopPropagation();
                   onCloseMobile();
@@ -163,5 +174,22 @@ export function Sidebar({
         </div>
       </aside>
     </>
+  );
+}
+
+export function Sidebar(props: SidebarProps) {
+  return (
+    <Suspense
+      fallback={
+        <aside
+          className={cn(
+            "hidden lg:flex flex-col bg-sidebar border-r border-border/60 shrink-0",
+            props.collapsed ? "lg:w-16" : "lg:w-60",
+          )}
+        />
+      }
+    >
+      <SidebarInner {...props} />
+    </Suspense>
   );
 }

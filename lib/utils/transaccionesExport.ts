@@ -5,6 +5,7 @@ import {
   getOrdenesPorDiaData,
   getUltimasOrdenes,
 } from "@/lib/api/transaccionesData";
+import { obtenerLabelEstado } from "@/lib/estados";
 import { addSheetFromJson } from "./excelHelpers";
 
 const MAX_EXPORT_ORDERS = 100;
@@ -28,7 +29,7 @@ export async function exportTransacciones(wb: ExcelJS.Workbook, rango: string) {
     Cliente: orden.cliente,
     Fecha: orden.fecha,
     "Monto ($)": orden.monto,
-    Estado: orden.estado,
+    Estado: obtenerLabelEstado(orden.estado),
   }));
 
   addSheetFromJson(wb, "Resumen KPI", kpisParaExcel);

@@ -1,6 +1,7 @@
 "use client";
 
 import { Pie, PieChart, ResponsiveContainer } from "recharts";
+import { normalizarEstadoOrden, obtenerLabelEstado } from "@/lib/estados";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ChartContainer,
@@ -24,15 +25,19 @@ export function ShippingStatusDonut({
   data: { estado: string; cantidad: number }[];
   title: string;
 }) {
-  const chartData = data.map((item, index) => ({
-    ...item,
-    fill: COLORS[index % COLORS.length],
-  }));
+  const chartData = data.map((item, index) => {
+    const estado = normalizarEstadoOrden(item.estado);
+    return {
+      ...item,
+      estado,
+      fill: COLORS[index % COLORS.length],
+    };
+  });
 
   const dynamicConfig = chartData.reduce(
     (config, item, index) => {
       config[item.estado] = {
-        label: item.estado,
+        label: obtenerLabelEstado(item.estado),
         color: COLORS[index % COLORS.length],
       };
       return config;

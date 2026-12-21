@@ -4,6 +4,7 @@ import {
   getOverviewMetricas,
   getRevenueData,
 } from "../api/overviewData";
+import { obtenerLabelEstado } from "../estados";
 import { addSheetFromJson } from "./excelHelpers";
 
 export async function exportGeneral(wb: ExcelJS.Workbook, rango: string) {
@@ -37,7 +38,7 @@ export async function exportGeneral(wb: ExcelJS.Workbook, rango: string) {
   ];
 
   const statusData = status.map((item) => ({
-    Estado: item.estado,
+    Estado: obtenerLabelEstado(item.estado),
     Cantidad: item.cantidad,
   }));
 

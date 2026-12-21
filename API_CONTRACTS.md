@@ -147,9 +147,12 @@ _Ninguno._
 
 ```json
 [
-  { "estado": "completada", "cantidad": 350 },
-  { "estado": "en_curso", "cantidad": 120 },
-  { "estado": "cancelada", "cantidad": 30 }
+  { "estado": "ENTREGADO", "cantidad": 350 },
+  { "estado": "EN_TRANSITO", "cantidad": 65 },
+  { "estado": "PREPARANDO", "cantidad": 32 },
+  { "estado": "PAGADO", "cantidad": 23 },
+  { "estado": "PENDIENTE", "cantidad": 14 },
+  { "estado": "CANCELADO", "cantidad": 30 }
 ]
 ```
 
@@ -286,21 +289,21 @@ _Ninguno._
     "cliente": "Juan Pérez",
     "fecha": "2026-06-25",
     "monto": 15400,
-    "estado": "completada"
+    "estado": "ENTREGADO"
   },
   {
     "id": "ORD-002",
     "cliente": "María Gómez",
     "fecha": "2026-06-25",
     "monto": 8200,
-    "estado": "en_curso"
+    "estado": "EN_TRANSITO"
   },
   {
     "id": "ORD-003",
     "cliente": "Carlos Ruiz",
     "fecha": "2026-06-24",
     "monto": 21000,
-    "estado": "cancelada"
+    "estado": "CANCELADO"
   }
 ]
 ```
@@ -681,10 +684,10 @@ _Ninguno._
 
 ```json
 [
-  { "estado": "En Preparación", "cantidad": 85 },
-  { "estado": "Retirado", "cantidad": 40 },
-  { "estado": "En Tránsito", "cantidad": 142 },
-  { "estado": "Entregado", "cantidad": 320 }
+  { "estado": "PREPARANDO", "cantidad": 85 },
+  { "estado": "EN_TRANSITO", "cantidad": 142 },
+  { "estado": "ENTREGADO", "cantidad": 320 },
+  { "estado": "CANCELADO", "cantidad": 30 }
 ]
 ```
 

@@ -10,10 +10,30 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
+import { ESTADO_ORDEN_LABELS } from "@/lib/estados";
+
 const chartConfig = {
-  completada: { label: "Completada", color: "var(--primary)" },
-  en_curso: { label: "En Curso", color: "var(--muted-foreground)" },
-  cancelada: { label: "Cancelada", color: "var(--destructive)" },
+  ENTREGADO: {
+    label: ESTADO_ORDEN_LABELS.ENTREGADO,
+    color: "var(--color-chart-delivered)",
+  },
+  EN_TRANSITO: {
+    label: ESTADO_ORDEN_LABELS.EN_TRANSITO,
+    color: "var(--color-chart-transit)",
+  },
+  PREPARANDO: {
+    label: ESTADO_ORDEN_LABELS.PREPARANDO,
+    color: "var(--color-chart-preparing)",
+  },
+  PAGADO: { label: ESTADO_ORDEN_LABELS.PAGADO, color: "var(--primary)" },
+  PENDIENTE: {
+    label: ESTADO_ORDEN_LABELS.PENDIENTE,
+    color: "var(--muted-foreground)",
+  },
+  CANCELADO: {
+    label: ESTADO_ORDEN_LABELS.CANCELADO,
+    color: "var(--destructive)",
+  },
 };
 
 interface OrderStatusChartProps {

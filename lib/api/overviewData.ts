@@ -1,4 +1,5 @@
 import { sanitizeRange } from "@/lib/utils";
+import { normalizarEstadoOrden } from "@/lib/estados";
 import { fetchAdminApi, unwrapSingle } from "./client";
 import {
   calificacionPromedioSchema,
@@ -172,48 +173,108 @@ export async function getOrderStatusData(
     switch (safeRange) {
       case "7d":
         return [
+          { estado: "ENTREGADO", cantidad: 85, fill: "var(--color-ENTREGADO)" },
           {
-            estado: "completada",
-            cantidad: 85,
-            fill: "var(--color-completada)",
+            estado: "EN_TRANSITO",
+            cantidad: 25,
+            fill: "var(--color-EN_TRANSITO)",
           },
-          { estado: "en_curso", cantidad: 45, fill: "var(--color-en_curso)" },
-          { estado: "cancelada", cantidad: 5, fill: "var(--color-cancelada)" },
+          {
+            estado: "PREPARANDO",
+            cantidad: 12,
+            fill: "var(--color-PREPARANDO)",
+          },
+          { estado: "PAGADO", cantidad: 8, fill: "var(--color-PAGADO)" },
+          { estado: "PENDIENTE", cantidad: 5, fill: "var(--color-PENDIENTE)" },
+          { estado: "CANCELADO", cantidad: 5, fill: "var(--color-CANCELADO)" },
         ];
       case "mes_actual":
         return [
           {
-            estado: "completada",
+            estado: "ENTREGADO",
             cantidad: 210,
-            fill: "var(--color-completada)",
+            fill: "var(--color-ENTREGADO)",
           },
-          { estado: "en_curso", cantidad: 90, fill: "var(--color-en_curso)" },
-          { estado: "cancelada", cantidad: 12, fill: "var(--color-cancelada)" },
+          {
+            estado: "EN_TRANSITO",
+            cantidad: 48,
+            fill: "var(--color-EN_TRANSITO)",
+          },
+          {
+            estado: "PREPARANDO",
+            cantidad: 24,
+            fill: "var(--color-PREPARANDO)",
+          },
+          { estado: "PAGADO", cantidad: 18, fill: "var(--color-PAGADO)" },
+          {
+            estado: "PENDIENTE",
+            cantidad: 10,
+            fill: "var(--color-PENDIENTE)",
+          },
+          {
+            estado: "CANCELADO",
+            cantidad: 12,
+            fill: "var(--color-CANCELADO)",
+          },
         ];
       case "all":
         return [
           {
-            estado: "completada",
+            estado: "ENTREGADO",
             cantidad: 4500,
-            fill: "var(--color-completada)",
+            fill: "var(--color-ENTREGADO)",
           },
-          { estado: "en_curso", cantidad: 320, fill: "var(--color-en_curso)" },
           {
-            estado: "cancelada",
+            estado: "EN_TRANSITO",
+            cantidad: 140,
+            fill: "var(--color-EN_TRANSITO)",
+          },
+          {
+            estado: "PREPARANDO",
+            cantidad: 95,
+            fill: "var(--color-PREPARANDO)",
+          },
+          { estado: "PAGADO", cantidad: 85, fill: "var(--color-PAGADO)" },
+          {
+            estado: "PENDIENTE",
+            cantidad: 45,
+            fill: "var(--color-PENDIENTE)",
+          },
+          {
+            estado: "CANCELADO",
             cantidad: 150,
-            fill: "var(--color-cancelada)",
+            fill: "var(--color-CANCELADO)",
           },
         ];
       case "30d":
       default:
         return [
           {
-            estado: "completada",
+            estado: "ENTREGADO",
             cantidad: 350,
-            fill: "var(--color-completada)",
+            fill: "var(--color-ENTREGADO)",
           },
-          { estado: "en_curso", cantidad: 120, fill: "var(--color-en_curso)" },
-          { estado: "cancelada", cantidad: 30, fill: "var(--color-cancelada)" },
+          {
+            estado: "EN_TRANSITO",
+            cantidad: 65,
+            fill: "var(--color-EN_TRANSITO)",
+          },
+          {
+            estado: "PREPARANDO",
+            cantidad: 32,
+            fill: "var(--color-PREPARANDO)",
+          },
+          { estado: "PAGADO", cantidad: 23, fill: "var(--color-PAGADO)" },
+          {
+            estado: "PENDIENTE",
+            cantidad: 14,
+            fill: "var(--color-PENDIENTE)",
+          },
+          {
+            estado: "CANCELADO",
+            cantidad: 30,
+            fill: "var(--color-CANCELADO)",
+          },
         ];
     }
   }
@@ -226,16 +287,22 @@ export async function getOrderStatusData(
   );
 
   if (Array.isArray(data)) {
-    return data.map((item) => ({
-      estado: item.estado,
-      cantidad: Number(item.cantidad),
-      fill: `var(--color-${item.estado})`,
-    }));
+    return data.map((item) => {
+      const estado = normalizarEstadoOrden(item.estado);
+      return {
+        estado,
+        cantidad: Number(item.cantidad),
+        fill: `var(--color-${estado})`,
+      };
+    });
   }
 
-  return Object.entries(data).map(([key, value]) => ({
-    estado: key,
-    cantidad: Number(value),
-    fill: `var(--color-${key})`,
-  }));
+  return Object.entries(data).map(([key, value]) => {
+    const estado = normalizarEstadoOrden(key);
+    return {
+      estado,
+      cantidad: Number(value),
+      fill: `var(--color-${estado})`,
+    };
+  });
 }

@@ -16,13 +16,13 @@ Para evaluar la aplicación y verificar el control de acceso basado en roles con
 
 - **Email:** `admin+clerk_test@iaw.com`
 - **Contraseña:** `iawuser#`
-- **Rol:** `admin` _(Acceso completo a todas las vistas de Analytics)_
+- **Rol:** `ADMIN` _(metadata en Clerk: `{ rol: "ADMIN" }` — acceso completo a todas las vistas de Analytics)_
 
 ### 👤 Perfil Usuario Común (Acceso Denegado - Prueba 403)
 
 - **Email:** `buyer+clerk_test@iaw.com`
 - **Contraseña:** `iawuser#`
-- **Rol:** `user` _(Simula un usuario sin permisos para probar la pantalla de restricción)_
+- **Rol:** `USER` _(metadata en Clerk: `{ rol: "USER" }` — simula un usuario sin permisos para probar la pantalla de restricción)_
 
 ---
 
@@ -51,7 +51,7 @@ La herramienta no funciona como un CRUD tradicional, sino como un panel de intel
 ## 5. Notas y Comentarios para la Corrección
 
 - **Control de Acceso de Baja Latencia:** La protección de rutas se implementó mediante `clerkMiddleware`. Para optimizar la performance y evitar consultas de red repetitivas a la API de Clerk en cada petición, el rol del usuario se inyecta directamente dentro de los _Claims_ del Token de Sesión (JWT), permitiendo una validación en memoria.
-- **Manejo Profesional de Permisos (Página 403):** Si un usuario autenticado no posee el rol de `admin`, el sistema lo redirige formalmente a una vista dedicada de **Acceso Restringido (`/unauthorized`)**, la cual le ofrece accesos directos para cerrar sesión.
+- **Manejo Profesional de Permisos (Página 403):** Si un usuario autenticado no posee el rol `ADMIN` (`{ rol: "ADMIN" }` en Clerk), el sistema lo redirige formalmente a una vista dedicada de **Acceso Restringido (`/unauthorized`)**, la cual le ofrece accesos directos para cerrar sesión.
 - **Sistema Modular de Exportación:** Toda la lógica de armado de archivos Excel se desacopló del hilo de la interfaz de usuario en un gestor independiente (`lib/utils/`). Los reportes generados incluyen un algoritmo automático de ajuste de ancho de celdas (`autoFitColumns`), nombres de columnas formateados para contabilidad y generación condicional de hojas según el rango temporal seleccionado.
 - **Adaptación Dinámica de Métricas:** En el módulo de usuarios, la métrica de "Nuevos Usuarios" se adapta de manera inteligente: cuando el filtro seleccionado es "Histórico Completo (`all`)", la interfaz reemplaza automáticamente dicha tarjeta por el cálculo del **Valor de Vida del Cliente (LTV)**, evitando redundancias métricas y aportando mayor valor analítico.
 - **Experiencia de Usuario (Loading States):** Al tratarse de un Dashboard Analítico que consolida grandes volúmenes de datos, se priorizó la percepción de velocidad. En lugar de desarrollar _skeletons_ pixel-perfect individuales para cada gráfico (como sí se hizo en la Buyer App), se implementó un `loading.tsx` genérico con bloques estructurales. Esta decisión arquitectónica mantiene el código limpio, es 100% reutilizable si se añaden nuevas vistas en el futuro y evita que la pantalla quede "congelada" mientras se resuelven las peticiones al backend.
