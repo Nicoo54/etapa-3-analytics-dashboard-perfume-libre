@@ -20,6 +20,7 @@ function DateRangeFilterInner() {
 
   return (
     <select
+      aria-label="Filtrar por rango de fechas"
       value={currentRange}
       onChange={handleChange}
       className="h-8 rounded-sm border border-border/60 bg-card px-2.5 py-1 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
