@@ -1,12 +1,17 @@
-import * as XLSX from "xlsx";
+import type ExcelJS from "exceljs";
 import {
   getOrderStatusData,
   getOverviewMetricas,
   getRevenueData,
 } from "../api/overviewData";
-import { autoFitColumns } from "@/components/layout/ExportButton";
+import { obtenerLabelEstado } from "../estados";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
-export async function exportGeneral(wb: XLSX.WorkBook, rango: string) {
+export async function exportGeneral(wb: ExcelJS.Workbook, rango: string) {
   const [metrics, revenue, status] = await Promise.all([
     getOverviewMetricas(rango),
     getRevenueData(rango),
@@ -15,41 +20,48 @@ export async function exportGeneral(wb: XLSX.WorkBook, rango: string) {
 
   const sheetData = [
     {
-      Metrica: "Total Órdenes",
+      Métrica: "Período",
+      Valor: getExportRangeLabel(rango),
+      "Tendencia (%)": "N/A",
+    },
+    {
+      Métrica: "Fecha de Exportación",
+      Valor: getExportTimestamp(),
+      "Tendencia (%)": "N/A",
+    },
+    {
+      Métrica: "Total Órdenes",
       Valor: metrics.totalOrdenes.valor,
-      Tendencia: metrics.totalOrdenes.tendencia ?? "N/A",
+      "Tendencia (%)": metrics.totalOrdenes.tendencia ?? "N/A",
     },
     {
-      Metrica: "Ingresos Totales ($)",
+      Métrica: "Ingresos Totales ($)",
       Valor: metrics.revenueTotal.valor,
-      Tendencia: metrics.revenueTotal.tendencia ?? "N/A",
+      "Tendencia (%)": metrics.revenueTotal.tendencia ?? "N/A",
     },
     {
-      Metrica: "Usuarios Activos",
+      Métrica: "Usuarios Activos",
       Valor: metrics.usuariosActivos.valor,
-      Tendencia: metrics.usuariosActivos.tendencia ?? "N/A",
+      "Tendencia (%)": metrics.usuariosActivos.tendencia ?? "N/A",
     },
     {
-      Metrica: "Calificación Promedio",
+      Métrica: "Calificación Promedio",
       Valor: metrics.calificacionPromedio,
-      Tendencia: "N/A",
+      "Tendencia (%)": "N/A",
     },
   ];
 
-  let statusData = status.map((item) => ({
-    Estado: item.estado,
+  const revenueData = revenue.map((item) => ({
+    Fecha: item.fecha,
+    "Ingresos ($)": item.revenue,
+  }));
+
+  const statusData = status.map((item) => ({
+    Estado: obtenerLabelEstado(item.estado),
     Cantidad: item.cantidad,
   }));
 
-  const wsKpis = XLSX.utils.json_to_sheet(sheetData);
-  const wsRevenue = XLSX.utils.json_to_sheet(revenue);
-  const wsStatus = XLSX.utils.json_to_sheet(statusData);
-
-  wsKpis["!cols"] = autoFitColumns(sheetData);
-  wsRevenue["!cols"] = autoFitColumns(revenue);
-  wsStatus["!cols"] = autoFitColumns(statusData);
-
-  XLSX.utils.book_append_sheet(wb, wsKpis, "Resumen KPI");
-  XLSX.utils.book_append_sheet(wb, wsRevenue, "Ingresos por Fecha");
-  XLSX.utils.book_append_sheet(wb, wsStatus, "Órdenes por Estado");
+  addSheetFromJson(wb, "Resumen KPI", sheetData);
+  addSheetFromJson(wb, "Ingresos por Fecha", revenueData);
+  addSheetFromJson(wb, "Órdenes por Estado", statusData);
 }

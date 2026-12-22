@@ -5,37 +5,37 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-background: hsl(0 0% 100%);
-  --color-foreground: hsl(240 10% 3.9%);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-  --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(240 10% 3.9%);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
 
-  --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(240 10% 3.9%);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
 
-  --color-primary: hsl(240 5.9% 10%);
-  --color-primary-foreground: hsl(0 0% 98%);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
 
-  --color-secondary: hsl(240 4.8% 95.9%);
-  --color-secondary-foreground: hsl(240 5.9% 10%);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
 
-  --color-muted: hsl(240 4.8% 95.9%);
-  --color-muted-foreground: hsl(240 3.8% 46.1%);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
 
-  --color-accent: hsl(240 4.8% 95.9%);
-  --color-accent-foreground: hsl(240 5.9% 10%);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
 
-  --color-destructive: hsl(0 84.2% 60.2%);
-  --color-destructive-foreground: hsl(0 0% 98%);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
 
-  --color-border: hsl(240 5.9% 90%);
-  --color-input: hsl(240 5.9% 90%);
-  --color-ring: hsl(240 5.9% 10%);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-  --radius-lg: 0.75rem;
-  --radius-md: calc(0.75rem - 2px);
-  --radius-sm: calc(0.75rem - 4px);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
 }
 
 @utility border-border {
@@ -90,116 +90,123 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
   --color-chart-delivered: var(--chart-delivered);
   --color-chart-transit: var(--chart-transit);
   --color-chart-preparing: var(--chart-preparing);
+  --color-chart-paid: var(--chart-paid);
+  --color-chart-pending: var(--chart-pending);
+  --color-chart-cancelled: var(--chart-cancelled);
 }
 
 :root {
-  /* Fondo claro un poco grisáceo para que las cards blancas destaquen */
-  --background: hsl(210 40% 98%);
-  --foreground: hsl(222.2 84% 4.9%);
+  /* Paleta compartida Perfume Libre — enfoque técnico / operativo */
+  --background: #faf8f4;
+  --foreground: #1c1510;
 
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(222.2 84% 4.9%);
+  --card: #ffffff;
+  --card-foreground: #1c1510;
 
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(222.2 84% 4.9%);
+  --popover: #ffffff;
+  --popover-foreground: #1c1510;
 
-  /* Color Primario: Índigo/Violeta elegante */
-  --primary: hsl(262.1 83.3% 57.8%);
-  --primary-foreground: hsl(210 40% 98%);
+  --primary: #1c1510;
+  --primary-foreground: #faf8f4;
 
-  --secondary: hsl(210 40% 96.1%);
-  --secondary-foreground: hsl(222.2 47.4% 11.2%);
+  --secondary: #f0ede8;
+  --secondary-foreground: #1c1510;
 
-  --muted: hsl(210 40% 96.1%);
-  --muted-foreground: hsl(215.4 16.3% 46.9%);
+  --muted: #f0ede8;
+  --muted-foreground: #7a6f67;
 
-  --accent: hsl(210 40% 96.1%);
-  --accent-foreground: hsl(222.2 47.4% 11.2%);
+  --accent: #c9a96e;
+  --accent-foreground: #1c1510;
 
-  --destructive: hsl(0 84.2% 60.2%);
-  --destructive-foreground: hsl(210 40% 98%);
+  --destructive: #c0392b;
+  --destructive-foreground: #ffffff;
 
-  --border: hsl(214.3 31.8% 91.4%);
-  --input: hsl(214.3 31.8% 91.4%);
-  --ring: hsl(262.1 83.3% 57.8%);
+  --border: #e5dfd7;
+  --input: #e5dfd7;
+  --ring: #c9a96e;
 
-  --chart-1: hsl(221.2 83.2% 53.3%);
-  --chart-2: hsl(262.1 83.3% 57.8%);
-  --chart-3: hsl(316 73% 52%);
-  --chart-4: hsl(182 85% 41%);
-  --chart-5: hsl(45 93% 47%);
+  --chart-1: #1c1510;
+  --chart-2: #c9a96e;
+  --chart-3: #2d7a58;
+  --chart-4: #2b6cb0;
+  --chart-5: #9f4a54;
 
-  --radius: 0.625rem;
+  --radius: 0.25rem;
 
-  --sidebar: hsl(0 0% 100%);
-  --sidebar-foreground: hsl(222.2 84% 4.9%);
-  --sidebar-primary: hsl(262.1 83.3% 57.8%);
-  --sidebar-primary-foreground: hsl(210 40% 98%);
-  --sidebar-accent: hsl(210 40% 96.1%);
-  --sidebar-accent-foreground: hsl(222.2 47.4% 11.2%);
-  --sidebar-border: hsl(214.3 31.8% 91.4%);
-  --sidebar-ring: hsl(262.1 83.3% 57.8%);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c1510;
+  --sidebar-primary: #1c1510;
+  --sidebar-primary-foreground: #faf8f4;
+  --sidebar-accent: #f0ede8;
+  --sidebar-accent-foreground: #1c1510;
+  --sidebar-border: #e5dfd7;
+  --sidebar-ring: #c9a96e;
 
-  --chart-delivered: hsl(142.1 76.2% 36.3%);
-  --chart-transit: hsl(221.2 83.2% 53.3%);
-  --chart-preparing: hsl(47.9 95.8% 53.1%);
+  --chart-delivered: #2d7a58;
+  --chart-transit: #2b6cb0;
+  --chart-preparing: #c9a96e;
+  --chart-paid: #0d9488;
+  --chart-pending: #64748b;
+  --chart-cancelled: #c0392b;
 }
 
 .dark {
-  --background: hsl(220 25% 10%);
-  --foreground: hsl(210 40% 98%);
+  --background: #14100d;
+  --foreground: #f5f1ea;
 
-  --card: hsl(220 25% 14%);
-  --card-foreground: hsl(210 40% 98%);
+  --card: #1c1713;
+  --card-foreground: #f5f1ea;
 
-  --popover: hsl(222.2 84% 4.9%);
-  --popover-foreground: hsl(210 40% 98%);
+  --popover: #1c1713;
+  --popover-foreground: #f5f1ea;
 
-  --primary: hsl(262.1 83.3% 57.8%);
-  --primary-foreground: hsl(210 40% 98%);
+  --primary: #c9a96e;
+  --primary-foreground: #14100d;
 
-  --secondary: hsl(215 25% 27%);
-  --secondary-foreground: hsl(210 40% 98%);
+  --secondary: #26201b;
+  --secondary-foreground: #f5f1ea;
 
-  --muted: hsl(217.2 32.6% 17.5%);
-  --muted-foreground: hsl(215 20.2% 65.1%);
+  --muted: #26201b;
+  --muted-foreground: #a59b93;
 
-  --accent: hsl(217.2 32.6% 17.5%);
-  --accent-foreground: hsl(210 40% 98%);
+  --accent: #c9a96e;
+  --accent-foreground: #14100d;
 
-  --destructive: hsl(0 84.2% 60.2%);
-  --border: hsl(220 25% 20%);
-  --input: hsl(217.2 32.6% 17.5%);
-  --ring: hsl(262.1 83.3% 57.8%);
+  --destructive: #e05244;
+  --destructive-foreground: #ffffff;
 
-  --chart-1: hsl(217.2 91.2% 59.8%);
-  --chart-2: hsl(261 90% 70%);
-  --chart-3: hsl(316 80% 65%);
-  --chart-4: hsl(182 90% 55%);
-  --chart-5: hsl(45 95% 60%);
+  --border: #2f2822;
+  --input: #2f2822;
+  --ring: #c9a96e;
 
-  --sidebar: hsl(220 25% 10%);
-  --sidebar-foreground: hsl(210 40% 98%);
-  --sidebar-primary: hsl(262.1 83.3% 57.8%);
-  --sidebar-primary-foreground: hsl(210 40% 98%);
-  --sidebar-accent: hsl(217.2 32.6% 17.5%);
-  --sidebar-accent-foreground: hsl(210 40% 98%);
-  --sidebar-border: hsl(217.2 32.6% 17.5%);
-  --sidebar-ring: hsl(262.1 83.3% 57.8%);
+  --chart-1: #c9a96e;
+  --chart-2: #60a5fa;
+  --chart-3: #45a87a;
+  --chart-4: #f5f1ea;
+  --chart-5: #c06c84;
 
-  --chart-delivered: hsl(142.1 70% 45%);
-  --chart-transit: hsl(217.2 91.2% 59.8%);
-  --chart-preparing: hsl(47.9 90% 60%);
+  --sidebar: #18130f;
+  --sidebar-foreground: #f5f1ea;
+  --sidebar-primary: #c9a96e;
+  --sidebar-primary-foreground: #14100d;
+  --sidebar-accent: #26201b;
+  --sidebar-accent-foreground: #f5f1ea;
+  --sidebar-border: #2f2822;
+  --sidebar-ring: #c9a96e;
+
+  --chart-delivered: #45a87a;
+  --chart-transit: #60a5fa;
+  --chart-preparing: #d4af6a;
+  --chart-paid: #2dd4bf;
+  --chart-pending: #94a3b8;
+  --chart-cancelled: #e05244;
 }
 
 @layer utilities {

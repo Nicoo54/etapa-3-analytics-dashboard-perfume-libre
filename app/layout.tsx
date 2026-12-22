@@ -7,8 +7,8 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata = {
-  title: "Analytics Dashboard",
-  description: "Métricas y reportes globales del ecosistema",
+  title: "Perfume Libre · Analytics",
+  description: "Métricas y reportes globales del ecosistema — Perfume Libre",
 };
 
 export default function RootLayout({
@@ -26,8 +26,8 @@ export default function RootLayout({
         <body className="bg-background text-foreground font-sans antialiased min-h-screen">
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
-            enableSystem
+            defaultTheme="light"
+            enableSystem={false}
             disableTransitionOnChange
           >
             {children}

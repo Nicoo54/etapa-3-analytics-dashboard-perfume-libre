@@ -1,13 +1,17 @@
-import * as XLSX from "xlsx";
+import type ExcelJS from "exceljs";
 import {
   getCompradoresVsVendedoresData,
   getCrecimientoUsuariosData,
   getTopCompradores,
   getUsuariosKPIs,
 } from "../api/usuariosData";
-import { autoFitColumns } from "@/components/layout/ExportButton";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
-export async function exportUsuarios(wb: XLSX.WorkBook, rango: string) {
+export async function exportUsuarios(wb: ExcelJS.Workbook, rango: string) {
   const [kpis, crecimiento, roles, topCompradores] = await Promise.all([
     getUsuariosKPIs(rango),
     getCrecimientoUsuariosData(rango),
@@ -19,36 +23,53 @@ export async function exportUsuarios(wb: XLSX.WorkBook, rango: string) {
 
   const kpiFlat = [
     {
-      Metrica: "Total Registrados",
+      Métrica: "Período",
+      Valor: getExportRangeLabel(rango),
+    },
+    {
+      Métrica: "Fecha de Exportación",
+      Valor: getExportTimestamp(),
+    },
+    {
+      Métrica: "Total Registrados",
       Valor: kpis.totalUsuarios,
     },
     esHistorico
       ? {
-          Metrica: "Valor de Vida del Cliente (LTV)",
+          Métrica: "Valor de Vida del Cliente (LTV) ($)",
           Valor: kpis.ltv,
         }
       : {
-          Metrica: "Nuevos usuarios",
+          Métrica: "Nuevos Usuarios",
           Valor: kpis.nuevosUsuarios,
         },
     {
-      Metrica: "Compradores Recurrentes",
+      Métrica: "Compradores Recurrentes",
       Valor: kpis.compradoresRecurrentes,
     },
   ];
 
-  const wsKpis = XLSX.utils.json_to_sheet(kpiFlat);
-  const wsGrowth = XLSX.utils.json_to_sheet(crecimiento);
-  const wsRol = XLSX.utils.json_to_sheet(roles);
-  const wsTopBuyers = XLSX.utils.json_to_sheet(topCompradores);
+  const crecimientoFormateado = crecimiento.map((c) => ({
+    Fecha: c.fecha,
+    Usuarios: c.usuarios,
+  }));
 
-  wsKpis["!cols"] = autoFitColumns(kpiFlat);
-  wsGrowth["!cols"] = autoFitColumns(crecimiento);
-  wsRol["!cols"] = autoFitColumns(roles);
-  wsTopBuyers["!cols"] = autoFitColumns(topCompradores);
+  const rolesFormateados = roles.map((r) => ({
+    Fecha: r.fecha,
+    Compradores: r.compradores,
+    Vendedores: r.vendedores,
+  }));
 
-  XLSX.utils.book_append_sheet(wb, wsKpis, "Resumen KPI");
-  XLSX.utils.book_append_sheet(wb, wsGrowth, "Crecimiento de usuarios");
-  XLSX.utils.book_append_sheet(wb, wsRol, "Compradores vs Vendedores");
-  XLSX.utils.book_append_sheet(wb, wsTopBuyers, "Top Compradores");
+  const compradoresFormateados = topCompradores.map((c) => ({
+    ID: c.id,
+    Nombre: c.nombre,
+    Email: c.email,
+    Órdenes: c.ordenes,
+    "Total Gastado ($)": c.gastado,
+  }));
+
+  addSheetFromJson(wb, "Resumen KPI", kpiFlat);
+  addSheetFromJson(wb, "Crecimiento de Usuarios", crecimientoFormateado);
+  addSheetFromJson(wb, "Compradores vs Vendedores", rolesFormateados);
+  addSheetFromJson(wb, "Top Compradores", compradoresFormateados);
 }

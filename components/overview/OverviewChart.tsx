@@ -16,7 +16,7 @@ import {
 import { formatCurrency } from "@/lib/utils";
 
 interface OverviewChartProps {
-  data: { nombre: string; revenue: number }[];
+  data: { fecha: string; revenue: number }[];
   title: string;
 }
 

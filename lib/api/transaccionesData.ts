@@ -1,9 +1,19 @@
+import { sanitizeRange } from "@/lib/utils";
+import { fetchAdminApi, unwrapSingle } from "./client";
+import {
+  ordenesPorDiaSchema,
+  revenueAcumuladoSchema,
+  transaccionesKpisSchema,
+  ultimasOrdenesSchema,
+} from "./schemas";
+
 export async function getTransaccionesKPIs(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return {
           ticketPromedio: 11200,
@@ -32,23 +42,21 @@ export async function getTransaccionesKPIs(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/transacciones/kpis?rango=${rango}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    console.error("Error obteniendo KPIs de transacciones:", error);
-    return { ticketPromedio: 0, tasaConversion: 0, ordenesCanceladas: 0 };
-  }
+  const data = await fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/transacciones/kpis",
+    { rango: safeRange },
+    { schema: transaccionesKpisSchema },
+  );
+  return unwrapSingle(data);
 }
 
 export async function getRevenueAcumuladoData(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { fecha: "Lun", acumulado: 2000 },
@@ -88,22 +96,20 @@ export async function getRevenueAcumuladoData(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/revenue-acumulado?rango=${rango}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    return [];
-  }
+  return fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/revenue-acumulado",
+    { rango: safeRange },
+    { schema: revenueAcumuladoSchema },
+  );
 }
 
 export async function getOrdenesPorDiaData(rango: string = "30d") {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
-    switch (rango) {
+    switch (safeRange) {
       case "7d":
         return [
           { fecha: "Lun", ordenes: 15 },
@@ -143,21 +149,19 @@ export async function getOrdenesPorDiaData(rango: string = "30d") {
     }
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/metricas/ordenes-por-dia?rango=${rango}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    return [];
-  }
+  return fetchAdminApi(
+    "buyer",
+    "/api/admin/metricas/ordenes-por-dia",
+    { rango: safeRange },
+    { schema: ordenesPorDiaSchema },
+  );
 }
 
 export async function getUltimasOrdenes(
   rango: string = "30d",
   limit: number = 20,
 ) {
+  const safeRange = sanitizeRange(rango);
   const useRealApi = process.env.USE_REAL_API === "true";
 
   if (!useRealApi) {
@@ -167,48 +171,52 @@ export async function getUltimasOrdenes(
         cliente: "Juan Pérez",
         fecha: "2026-06-25",
         monto: 15400,
-        estado: "completada",
+        estado: "ENTREGADO",
       },
       {
         id: "ORD-002",
         cliente: "María Gómez",
         fecha: "2026-06-25",
         monto: 8200,
-        estado: "en_curso",
+        estado: "EN_TRANSITO",
       },
       {
         id: "ORD-003",
         cliente: "Carlos Ruiz",
         fecha: "2026-06-24",
         monto: 21000,
-        estado: "cancelada",
+        estado: "CANCELADO",
       },
       {
         id: "ORD-004",
         cliente: "Ana Silva",
         fecha: "2026-06-24",
         monto: 12300,
-        estado: "completada",
+        estado: "PREPARANDO",
       },
       {
         id: "ORD-005",
         cliente: "Luis Torres",
         fecha: "2026-06-23",
         monto: 9500,
-        estado: "completada",
+        estado: "PAGADO",
+      },
+      {
+        id: "ORD-006",
+        cliente: "Sofía Méndez",
+        fecha: "2026-06-23",
+        monto: 6800,
+        estado: "PENDIENTE",
       },
     ];
 
     return ordenesMock;
   }
 
-  try {
-    const res = await fetch(
-      `https://buyer-app.vercel.app/api/admin/ordenes/ultimas?limit=${limit}&rango=${rango}`,
-    );
-    if (!res.ok) throw new Error("API error");
-    return await res.json();
-  } catch (error) {
-    return [];
-  }
+  return fetchAdminApi(
+    "buyer",
+    "/api/admin/ordenes/ultimas",
+    { limit, rango: safeRange },
+    { schema: ultimasOrdenesSchema },
+  );
 }

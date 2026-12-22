@@ -1,64 +1,64 @@
-import * as XLSX from "xlsx";
+import type ExcelJS from "exceljs";
+import { getOverviewMetricas } from "../api/overviewData";
 import {
-  getOrderStatusData,
-  getOverviewMetricas,
-  getRevenueData,
-} from "../api/overviewData";
-import { autoFitColumns } from "@/components/layout/ExportButton";
-import {
-  getRevenueAcumuladoData,
   getTransaccionesKPIs,
   getUltimasOrdenes,
 } from "../api/transaccionesData";
 import { getProductosKPIs, getTopProductos } from "../api/productosData";
-import {
-  getCalificacionesKPIs,
-  getVendedoresEnRiesgo,
-} from "../api/calificacionesData";
+import { getVendedoresEnRiesgo } from "../api/calificacionesData";
 import { getEnviosKPIs } from "../api/enviosData";
 import { getTopCompradores, getUsuariosKPIs } from "../api/usuariosData";
+import { obtenerLabelEstado } from "../estados";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
-export async function exportAll(wb: XLSX.WorkBook, rango: string) {
+const MAX_EXPORT_ORDERS = 100;
+
+export async function exportAll(wb: ExcelJS.Workbook, rango: string) {
   const [
     metricsOverview,
     transaccionesKpis,
-    revenueAcumulado,
     ultimasOrdenes,
     usuariosKpis,
     topCompradores,
     productosKpis,
     topProductos,
-    calificacionesKpis,
     vendedoresRiesgo,
     enviosKpis,
   ] = await Promise.all([
     getOverviewMetricas(rango),
-
     getTransaccionesKPIs(rango),
-    getRevenueAcumuladoData(rango),
-    getUltimasOrdenes(rango, -1),
+    getUltimasOrdenes(rango, MAX_EXPORT_ORDERS),
     getUsuariosKPIs(rango),
-    // TODO: En un futuro se podria obtener todos los compradores
     getTopCompradores(),
-
     getProductosKPIs(),
     getTopProductos(rango),
-
-    getCalificacionesKPIs(rango),
     getVendedoresEnRiesgo(),
-
     getEnviosKPIs(rango),
   ]);
 
   const resumenEjecutivo = [
     {
+      Categoría: "REPORTE",
+      Métrica: "Período",
+      Valor: getExportRangeLabel(rango),
+    },
+    {
+      Categoría: "REPORTE",
+      Métrica: "Fecha de Exportación",
+      Valor: getExportTimestamp(),
+    },
+    {
       Categoría: "FINANZAS",
-      Métrica: "Ingresos Totales",
+      Métrica: "Ingresos Totales ($)",
       Valor: metricsOverview.revenueTotal.valor,
     },
     {
       Categoría: "FINANZAS",
-      Métrica: "Ticket Promedio",
+      Métrica: "Ticket Promedio ($)",
       Valor: transaccionesKpis.ticketPromedio,
     },
     {
@@ -73,8 +73,8 @@ export async function exportAll(wb: XLSX.WorkBook, rango: string) {
     },
     {
       Categoría: "USUARIOS",
-      Métrica: "Valor de Vida del Cliente (LTV)",
-      Valor: usuariosKpis.ltv,
+      Métrica: "Valor de Vida del Cliente (LTV) ($)",
+      Valor: usuariosKpis.ltv ?? "N/A",
     },
     {
       Categoría: "CATÁLOGO",
@@ -92,38 +92,46 @@ export async function exportAll(wb: XLSX.WorkBook, rango: string) {
       Valor: enviosKpis.entregados,
     },
   ];
-  const wsResumen = XLSX.utils.json_to_sheet(resumenEjecutivo);
-  wsResumen["!cols"] = autoFitColumns(resumenEjecutivo);
-  XLSX.utils.book_append_sheet(wb, wsResumen, "Resumen Ejecutivo");
+
+  addSheetFromJson(wb, "Resumen Ejecutivo", resumenEjecutivo);
 
   if (ultimasOrdenes && ultimasOrdenes.length > 0) {
-    const ordenesFormateadas = ultimasOrdenes.map((o: any) => ({
-      ID: o.id,
+    const ordenesFormateadas = ultimasOrdenes.map((o) => ({
+      "ID Orden": o.id,
       Fecha: o.fecha,
       Cliente: o.cliente,
-      Monto: o.monto,
-      Estado: o.estado,
+      "Monto ($)": o.monto,
+      Estado: obtenerLabelEstado(o.estado),
     }));
-    const wsOrdenes = XLSX.utils.json_to_sheet(ordenesFormateadas);
-    wsOrdenes["!cols"] = autoFitColumns(ordenesFormateadas);
-    XLSX.utils.book_append_sheet(wb, wsOrdenes, "Transacciones");
+    addSheetFromJson(wb, "Transacciones", ordenesFormateadas);
   }
 
   if (topCompradores && topCompradores.length > 0) {
-    const wsTopCompradores = XLSX.utils.json_to_sheet(topCompradores);
-    wsTopCompradores["!cols"] = autoFitColumns(topCompradores);
-    XLSX.utils.book_append_sheet(wb, wsTopCompradores, "Top Compradores");
+    const compradoresFormateados = topCompradores.map((c) => ({
+      ID: c.id,
+      Nombre: c.nombre,
+      Email: c.email,
+      Órdenes: c.ordenes,
+      "Total Gastado ($)": c.gastado,
+    }));
+    addSheetFromJson(wb, "Top Compradores", compradoresFormateados);
   }
 
   if (topProductos && topProductos.length > 0) {
-    const wsTopProductos = XLSX.utils.json_to_sheet(topProductos);
-    wsTopProductos["!cols"] = autoFitColumns(topProductos);
-    XLSX.utils.book_append_sheet(wb, wsTopProductos, "Top Productos");
+    const productosFormateados = topProductos.map((p) => ({
+      Producto: p.titulo,
+      "Unidades Vendidas": p.vendidas,
+    }));
+    addSheetFromJson(wb, "Top Productos", productosFormateados);
   }
 
   if (vendedoresRiesgo && vendedoresRiesgo.length > 0) {
-    const wsRiesgo = XLSX.utils.json_to_sheet(vendedoresRiesgo);
-    wsRiesgo["!cols"] = autoFitColumns(vendedoresRiesgo);
-    XLSX.utils.book_append_sheet(wb, wsRiesgo, "Vendedores en Riesgo");
+    const vendedoresFormateados = vendedoresRiesgo.map((v) => ({
+      ID: v.id,
+      Vendedor: v.nombre,
+      "Calificación Promedio": v.promedio,
+      "Total Reseñas": v.resenas,
+    }));
+    addSheetFromJson(wb, "Vendedores en Riesgo", vendedoresFormateados);
   }
 }

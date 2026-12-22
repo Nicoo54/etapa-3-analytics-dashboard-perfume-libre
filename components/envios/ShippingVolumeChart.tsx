@@ -24,7 +24,7 @@ export function ShippingVolumeChart({
   data,
   title,
 }: {
-  data: any[];
+  data: { fecha: string; despachados: number }[];
   title: string;
 }) {
   return (

@@ -1,13 +1,20 @@
-import * as XLSX from "xlsx";
+import type ExcelJS from "exceljs";
 import {
   getCalificacionesKPIs,
   getDistribucionCalificaciones,
   getEvolucionPromedio,
   getVendedoresEnRiesgo,
 } from "../api/calificacionesData";
-import { autoFitColumns } from "@/components/layout/ExportButton";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
-export async function exportCalificaciones(wb: XLSX.WorkBook, rango: string) {
+export async function exportCalificaciones(
+  wb: ExcelJS.Workbook,
+  rango: string,
+) {
   const [kpis, dist, evo, riesgo] = await Promise.all([
     getCalificacionesKPIs(rango),
     getDistribucionCalificaciones(rango),
@@ -16,31 +23,32 @@ export async function exportCalificaciones(wb: XLSX.WorkBook, rango: string) {
   ]);
 
   const kpisParaExcel = [
-    { Metrica: "Promedio de Reseñas", Valor: kpis.promedioResenas },
-    { Metrica: "Total de Reseñas", Valor: kpis.totalResenas },
-    { Metrica: "Reportes Pendientes", Valor: kpis.reportesPendientes },
+    { Métrica: "Período", Valor: getExportRangeLabel(rango) },
+    { Métrica: "Fecha de Exportación", Valor: getExportTimestamp() },
+    { Métrica: "Promedio de Reseñas", Valor: kpis.promedioResenas },
+    { Métrica: "Total de Reseñas", Valor: kpis.totalResenas },
+    { Métrica: "Reportes Pendientes", Valor: kpis.reportesPendientes },
   ];
 
-  const wsKpis = XLSX.utils.json_to_sheet(kpisParaExcel);
-  const wsRatingDist = XLSX.utils.json_to_sheet(dist);
-  const wsRatingEvol = XLSX.utils.json_to_sheet(evo);
-  const wsSalesRisk = XLSX.utils.json_to_sheet(riesgo);
+  const distFormateada = dist.map((d) => ({
+    Estrellas: d.estrellas,
+    Cantidad: d.cantidad,
+  }));
 
-  wsKpis["!cols"] = autoFitColumns(kpisParaExcel);
-  wsRatingDist["!cols"] = autoFitColumns(dist);
-  wsRatingEvol["!cols"] = autoFitColumns(evo);
-  wsSalesRisk["!cols"] = autoFitColumns(riesgo);
+  const evoFormateada = evo.map((e) => ({
+    Período: e.mes,
+    "Calificación Promedio": e.promedio,
+  }));
 
-  XLSX.utils.book_append_sheet(wb, wsKpis, "Resumen KPI");
-  XLSX.utils.book_append_sheet(
-    wb,
-    wsRatingDist,
-    "Distribución por Calificación",
-  );
-  XLSX.utils.book_append_sheet(
-    wb,
-    wsRatingEvol,
-    "Evolución de la Calificación",
-  );
-  XLSX.utils.book_append_sheet(wb, wsSalesRisk, "Vendedores en Riesgo");
+  const riesgoFormateado = riesgo.map((v) => ({
+    ID: v.id,
+    Vendedor: v.nombre,
+    "Calificación Promedio": v.promedio,
+    "Total Reseñas": v.resenas,
+  }));
+
+  addSheetFromJson(wb, "Resumen KPI", kpisParaExcel);
+  addSheetFromJson(wb, "Distribución por Calificación", distFormateada);
+  addSheetFromJson(wb, "Evolución de la Calificación", evoFormateada);
+  addSheetFromJson(wb, "Vendedores en Riesgo", riesgoFormateado);
 }

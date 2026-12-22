@@ -1,13 +1,18 @@
-import * as XLSX from "xlsx";
+import type ExcelJS from "exceljs";
 import {
   getDistribucionEstados,
   getEnviosKPIs,
   getEnviosPorOperador,
   getVolumenEnviosDia,
 } from "../api/enviosData";
-import { autoFitColumns } from "@/components/layout/ExportButton";
+import { obtenerLabelEstado } from "../estados";
+import {
+  addSheetFromJson,
+  getExportRangeLabel,
+  getExportTimestamp,
+} from "./excelHelpers";
 
-export async function exportEnvios(wb: XLSX.WorkBook, rango: string) {
+export async function exportEnvios(wb: ExcelJS.Workbook, rango: string) {
   const [kpis, estados, operadores, volumen] = await Promise.all([
     getEnviosKPIs(rango),
     getDistribucionEstados(rango),
@@ -16,23 +21,33 @@ export async function exportEnvios(wb: XLSX.WorkBook, rango: string) {
   ]);
 
   const kpisParaExcel = [
-    { Metrica: "Paquetes en Tránsito", Valor: kpis.enTransito },
-    { Metrica: "Paquetes Entregados", Valor: kpis.entregados },
-    { Metrica: "Tiempo Promedio de Entrega", Valor: kpis.tiempoPromedio },
+    { Métrica: "Período", Valor: getExportRangeLabel(rango) },
+    { Métrica: "Fecha de Exportación", Valor: getExportTimestamp() },
+    { Métrica: "Paquetes en Tránsito", Valor: kpis.enTransito },
+    { Métrica: "Paquetes Entregados", Valor: kpis.entregados },
+    {
+      Métrica: "Tiempo Promedio de Entrega (días)",
+      Valor: kpis.tiempoPromedio,
+    },
   ];
 
-  const wsKpis = XLSX.utils.json_to_sheet(kpisParaExcel);
-  const wsStatusDist = XLSX.utils.json_to_sheet(estados);
-  const wsOperatorDist = XLSX.utils.json_to_sheet(operadores);
-  const wsVolume = XLSX.utils.json_to_sheet(volumen);
+  const estadosFormateados = estados.map((item) => ({
+    Estado: obtenerLabelEstado(item.estado),
+    Cantidad: item.cantidad,
+  }));
 
-  wsKpis["!cols"] = autoFitColumns(kpisParaExcel);
-  wsStatusDist["!cols"] = autoFitColumns(estados);
-  wsOperatorDist["!cols"] = autoFitColumns(operadores);
-  wsVolume["!cols"] = autoFitColumns(volumen);
+  const operadoresFormateados = operadores.map((o) => ({
+    Operador: o.operador,
+    Envíos: o.envios,
+  }));
 
-  XLSX.utils.book_append_sheet(wb, wsKpis, "Resumen KPI");
-  XLSX.utils.book_append_sheet(wb, wsStatusDist, "Distribución por Estado");
-  XLSX.utils.book_append_sheet(wb, wsOperatorDist, "Envíos por Operador");
-  XLSX.utils.book_append_sheet(wb, wsVolume, "Volumen Diario");
+  const volumenFormateado = volumen.map((v) => ({
+    Fecha: v.fecha,
+    "Envíos Despachados": v.despachados,
+  }));
+
+  addSheetFromJson(wb, "Resumen KPI", kpisParaExcel);
+  addSheetFromJson(wb, "Distribución por Estado", estadosFormateados);
+  addSheetFromJson(wb, "Envíos por Operador", operadoresFormateados);
+  addSheetFromJson(wb, "Volumen Diario", volumenFormateado);
 }

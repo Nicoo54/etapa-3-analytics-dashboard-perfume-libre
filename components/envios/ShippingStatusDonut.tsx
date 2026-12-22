@@ -1,6 +1,11 @@
 "use client";
 
 import { Pie, PieChart, ResponsiveContainer } from "recharts";
+import {
+  type EstadoOrden,
+  normalizarEstadoOrden,
+  obtenerLabelEstado,
+} from "@/lib/estados";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ChartContainer,
@@ -10,30 +15,36 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
-const COLORS = [
-  "var(--color-chart-preparing)",
-  "var(--primary)",
-  "var(--color-chart-transit)",
-  "var(--color-chart-delivered)",
-];
+const STATE_COLORS: Record<EstadoOrden, string> = {
+  PREPARANDO: "var(--chart-preparing)",
+  EN_TRANSITO: "var(--chart-transit)",
+  ENTREGADO: "var(--chart-delivered)",
+  PAGADO: "var(--chart-paid)",
+  PENDIENTE: "var(--chart-pending)",
+  CANCELADO: "var(--chart-cancelled)",
+};
 
 export function ShippingStatusDonut({
   data,
   title,
 }: {
-  data: any[];
+  data: { estado: string; cantidad: number }[];
   title: string;
 }) {
-  const chartData = data.map((item, index) => ({
-    ...item,
-    fill: COLORS[index % COLORS.length],
-  }));
+  const chartData = data.map((item) => {
+    const estado = normalizarEstadoOrden(item.estado);
+    return {
+      ...item,
+      estado,
+      fill: STATE_COLORS[estado],
+    };
+  });
 
   const dynamicConfig = chartData.reduce(
-    (config, item, index) => {
+    (config, item) => {
       config[item.estado] = {
-        label: item.estado,
-        color: COLORS[index % COLORS.length],
+        label: obtenerLabelEstado(item.estado),
+        color: STATE_COLORS[item.estado],
       };
       return config;
     },
