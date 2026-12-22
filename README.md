@@ -5,6 +5,8 @@ Panel de inteligencia de negocios y métricas consolidadas (Etapa 3 — [Proyect
 - **Deploy en Vercel:** <https://perfume-libre-analytics.vercel.app/>
 - **Enunciado:** <https://iaw-2026.github.io/proyecto/>
 
+> **Nota de diseño:** Por la naturaleza de la aplicación (panel de analítica con gráficos, tablas y métricas consolidadas), se priorizó la **vista de escritorio (PC)** por sobre la vista móvil para ofrecer una mejor lectura y experiencia de análisis.
+
 ---
 
 ## Funcionalidades principales
