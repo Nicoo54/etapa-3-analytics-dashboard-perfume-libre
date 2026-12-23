@@ -14,7 +14,7 @@ Este documento define los endpoints que el **Analytics dashboard** necesita cons
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -52,7 +52,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -88,7 +88,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -129,7 +129,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -164,7 +164,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -192,7 +192,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -227,7 +227,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -263,7 +263,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -316,7 +316,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -367,7 +367,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -402,7 +402,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -449,7 +449,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -468,7 +468,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -520,7 +520,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -552,7 +552,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -592,7 +592,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -629,7 +629,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -666,7 +666,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -699,7 +699,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -731,7 +731,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -769,7 +769,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -806,7 +806,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -840,7 +840,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -875,7 +875,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._
@@ -917,7 +917,7 @@ _Ninguno._
 
 **Headers Requeridos:**
 
-- `api-key`: `[key]`
+- `x-api-key`: `[key]`
 
 **Body Requerido (Request):**
 _Ninguno._

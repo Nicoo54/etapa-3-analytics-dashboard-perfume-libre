@@ -49,7 +49,7 @@ Actualmente el dashboard opera con `USE_REAL_API=false` (**modo offline con dato
 
 - **Datos analíticos (Offline / Mock):** todas las métricas, gráficos, tablas y exportaciones a Excel consumen datasets mock locales organizados por rango temporal (`7d`, `30d`, `mes_actual`, `all`), simulando la consolidación de Buyer, Seller, Shipping y Feedback.
 - **Autenticación y autorización (Online):** el login, cierre de sesión y validación del rol `ADMIN` se ejecutan en tiempo real contra **Clerk**.
-- **Integración real preparada:** `lib/api/client.ts` y `lib/api/schemas.ts` implementan el cliente HTTP con header `api-key` y validación Zod según los contratos definidos en [`API_CONTRACTS.md`](./API_CONTRACTS.md), listos para activarse con `USE_REAL_API=true`.
+- **Integración real preparada:** `lib/api/client.ts` y `lib/api/schemas.ts` implementan el cliente HTTP con header `x-api-key` (una API key por servicio) y validación Zod según los contratos definidos en [`API_CONTRACTS.md`](./API_CONTRACTS.md), listos para activarse con `USE_REAL_API=true`.
 
 ---
 
