@@ -19,7 +19,9 @@ function TendencyText({
   if (value === null || !label) return null;
 
   const isPositive = value >= 0;
-  const colorClass = isPositive ? "text-emerald-500" : "text-red-500";
+  const colorClass = isPositive
+    ? "text-emerald-700 dark:text-emerald-500"
+    : "text-red-600 dark:text-red-500";
   const sign = isPositive ? "+" : "";
 
   return (
