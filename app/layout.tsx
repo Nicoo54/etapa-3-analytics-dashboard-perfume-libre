@@ -17,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
+    <ClerkProvider telemetry={false}>
       <html
         lang="es"
         className={cn("font-sans", inter.variable)}
